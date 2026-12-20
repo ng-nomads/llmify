@@ -1,4 +1,4 @@
-# Publishes the landing page in landing/ to https://ngnomads.dev/llmify/.
+# Publishes the landing page in landing/ to https://llmify.ngnomads.dev/.
 name: Pages
 
 on:
