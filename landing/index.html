@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>llmify – llms.txt, skills and plugins for any Angular library</title>
+<meta name="description" content="llmify turns a built Angular library into llms.txt files, an agent skill and a plugin for Claude Code and Codex. Your users' AI agents then use the real API.">
+<meta name="robots" content="index,follow">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://llmify.ngnomads.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="llmify">
+<meta property="og:url" content="https://llmify.ngnomads.dev/">
+<meta property="og:title" content="llmify – llms.txt, skills and plugins for any Angular library">
+<meta property="og:description" content="llmify turns a built Angular library into llms.txt files, an agent skill and a plugin for Claude Code and Codex. Your users' AI agents then use the real API.">
+<meta property="og:image" content="https://llmify.ngnomads.dev/assets/social-card.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="llmify: library, llms.txt, skill, plugin, your users">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icon-512.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<style>
+:root {
+  --paper: #f6f8fb;
+  --surface: #ffffff;
+  --surface-2: #eef2f7;
+  --line: #e0e5ec;
+  --line-2: #c6cdd7;
+  --ink: #191c21;
+  --ink-2: #41474f;
+  --ink-3: #5c6470;
+  --accent: #0062c4;
+  --accent-hover: #004f9f;
+  --on-accent: #ffffff;
+  --code-bg: #f1f4f8;
+  --tok-key: #00468f;
+  --tok-str: #2f5d3a;
+  --tok-com: #5f6773;
+  --ok: #2f6b3a;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 16px rgba(16, 24, 40, 0.06);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Roboto Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --page: 1120px;
+  --gutter: 24px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #101317;
+    --surface: #181b20;
+    --surface-2: #1f2329;
+    --line: #2b3038;
+    --line-2: #3d434d;
+    --ink: #e3e5ea;
+    --ink-2: #c3c7cf;
+    --ink-3: #a0a7b1;
+    --accent: #a8c7ff;
+    --accent-hover: #c6dafe;
+    --on-accent: #00315f;
+    --code-bg: #14171b;
+    --tok-key: #a8c7ff;
+    --tok-str: #b5d8b9;
+    --tok-com: #8f97a2;
+    --ok: #b5d8b9;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 17px/1.65 var(--sans);
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--accent-hover); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code, pre { font-family: var(--mono); font-size: 14.5px; }
+p code, li code, td code { font-size: 0.9em; color: var(--ink); white-space: nowrap; }
+.wrap { max-width: var(--page); margin: 0 auto; padding: 0 var(--gutter); }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 16px; background: var(--surface); padding: 12px 16px; z-index: 10; }
+
+/* Header: transparent, not sticky. */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 80px; }
+.brand { display: flex; align-items: center; gap: 10px; min-height: 48px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
+.brand:hover { color: var(--ink); }
+/* "by Ngnomads": a subset of Dancing Script (SIL OFL 1.1) with the letters of the byline. */
+@font-face { font-family: 'Byline Script'; src: url('assets/byline.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+.site-name { --mark: 54px; --title: 28px; --by: 18px; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+/* The mark is as high as the title and the byline together. The byline sits in the free space below the title. */
+.site-name .brand { align-items: flex-start; gap: 12px; height: var(--mark); min-height: 0; color: var(--ink); text-decoration: none; font-weight: 700; font-size: var(--title); line-height: calc(var(--mark) * 0.58); letter-spacing: -0.01em; white-space: nowrap; max-width: 100%; }
+.site-name .brand img { width: var(--mark); height: var(--mark); flex: none; }
+.site-name .brand:hover { color: var(--accent); }
+.byline { position: relative; margin: calc(var(--mark) * -0.42) 0 0 calc(var(--mark) + 13px); font: 700 var(--by)/calc(var(--mark) * 0.42) 'Byline Script', cursive; letter-spacing: 0.09em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.byline:hover { color: var(--accent); }
+@media (max-width: 720px) { .site-name { --mark: 44px; --title: 21px; --by: 15px; } .site-name .brand { gap: 10px; } .byline { margin-left: calc(var(--mark) + 11px); letter-spacing: 0.07em; } }
+.brand img { height: 32px; width: 32px; }
+.nav { display: flex; align-items: center; gap: 4px; }
+.nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 15px; padding: 12px 12px; border-radius: var(--radius-sm); }
+.nav a:hover { color: var(--ink); background: var(--surface-2); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 20px; border-radius: var(--radius-sm);
+  font: 500 16px/1 var(--sans); text-decoration: none; cursor: pointer;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+  transition: background-color 120ms, border-color 120ms;
+}
+.btn:hover { border-color: var(--ink-3); color: var(--ink); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+.nav .btn { margin-left: 12px; color: var(--ink); padding: 0 16px; }
+.btn svg { width: 20px; height: 20px; flex: none; }
+
+/* Hero */
+.hero { padding-top: 56px; padding-bottom: 64px; }
+.hero h1 { font-size: 52px; line-height: 1.12; letter-spacing: -0.02em; font-weight: 700; margin: 0 0 20px; max-width: 820px; }
+.lead { font-size: 20px; line-height: 1.6; color: var(--ink-2); margin: 0 0 32px; max-width: 700px; }
+.hero-links { margin: 16px 0 0; font-size: 15px; color: var(--ink-3); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.install {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 48px; max-width: 100%;
+  border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--surface);
+  padding: 0 4px 0 16px;
+}
+.install code { font-size: 15px; color: var(--ink); white-space: nowrap; }
+.copy {
+  min-width: 48px; min-height: 40px; padding: 0 12px; border: 0; background: transparent;
+  color: var(--ink-2); font: 500 14px/1 var(--sans); cursor: pointer; border-radius: 6px; flex: none;
+}
+.copy:hover { background: var(--surface-2); color: var(--ink); }
+
+/* Sections */
+section { padding: 72px 0; }
+section + section, .hero + section { border-top: 1px solid var(--line); }
+h2 { font-size: 34px; line-height: 1.2; letter-spacing: -0.01em; font-weight: 700; margin: 0 0 12px; }
+h3 { font-size: 18px; line-height: 1.4; font-weight: 500; margin: 0 0 6px; }
+.intro { color: var(--ink-2); font-size: 18px; margin: 0 0 40px; max-width: 680px; }
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: start; }
+
+/* Steps: number, text on the left, code on the right. */
+.step + .step { margin-top: 48px; }
+.step h3 { display: flex; align-items: center; gap: 12px; font-size: 20px; margin-bottom: 12px; }
+.num {
+  width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid var(--accent); color: var(--accent);
+  display: grid; place-items: center; font-weight: 500; font-size: 15px; flex: none;
+}
+.step p, .step li { color: var(--ink-2); }
+.step p { margin: 0 0 12px; }
+.checks { margin: 0; padding: 0 0 0 20px; }
+.checks li { margin-bottom: 6px; }
+.prompts { margin: 0 0 16px; padding: 0; list-style: none; }
+.prompts li {
+  border-left: 3px solid var(--line-2); padding: 4px 0 4px 14px; margin-bottom: 8px; color: var(--ink);
+}
+
+/* Code */
+.code {
+  position: relative; background: var(--code-bg); border: 1px solid var(--line);
+  border-radius: var(--radius); margin: 0 0 16px;
+}
+.code:last-child { margin-bottom: 0; }
+.code-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 49px; padding: 4px 4px 4px 16px; border-bottom: 1px solid var(--line); }
+.code-head span { font-size: 14px; color: var(--ink-3); }
+.code pre { margin: 0; padding: 16px; overflow-x: auto; line-height: 1.6; color: var(--ink); }
+.k { color: var(--tok-key); } .s { color: var(--tok-str); } .c { color: var(--tok-com); } .ok { color: var(--ok); }
+.ed .code-head { padding-left: 4px; }
+.ed-switch { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--surface-2); flex: none; }
+.ed-switch button {
+  min-height: 40px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--ink-2); font: 500 14px/1 var(--sans); cursor: pointer;
+}
+.ed-switch button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.ed-file { flex: 1; font-size: 14px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-note { margin: 0; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-2); }
+.ed-file[hidden], .ed-note[hidden], .code pre[hidden] { display: none; }
+
+/* How it works: a row of 5 boxes with arrows between them. */
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px; margin: 0; padding: 0; list-style: none; }
+.flow li { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.flow li:first-child, .flow li:last-child { border-color: var(--line-2); }
+.flow li:nth-child(2) { border-color: var(--accent); }
+.flow strong { display: block; font-weight: 500; color: var(--ink); }
+.flow span { display: block; color: var(--ink-2); font-size: 15px; line-height: 1.5; margin-top: 4px; }
+.flow li + li::before {
+  content: '\2192'; position: absolute; left: -26px; top: 50%; transform: translateY(-50%);
+  color: var(--ink-3); font-size: 20px; line-height: 1;
+}
+
+/* Lists: sources and tools as rows. */
+.rows { border-top: 1px solid var(--line-2); margin: 0; padding: 0; list-style: none; }
+.rows li {
+  display: grid; grid-template-columns: minmax(160px, 220px) 1fr; gap: 4px 24px; align-items: baseline;
+  padding: 14px 0; border-bottom: 1px solid var(--line);
+}
+.rows .name { font-weight: 500; color: var(--ink); }
+.rows code.name { font-size: 15px; white-space: normal; }
+.rows p { margin: 0; color: var(--ink-2); font-size: 16px; }
+.rows .flag { display: block; margin-top: 2px; font-size: 14px; color: var(--ink-3); }
+.rows .flag code { font-size: 13.5px; white-space: normal; overflow-wrap: anywhere; }
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; border-top: 0; }
+.tools li { grid-template-columns: minmax(150px, 180px) 1fr; }
+.tools li:nth-child(-n+2) { border-top: 1px solid var(--line-2); }
+.after { margin: 16px 0 0; color: var(--ink-3); font-size: 15px; }
+
+/* Safe by default */
+.safe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.safe div { border-top: 1px solid var(--line-2); padding-top: 20px; }
+.safe svg { width: 24px; height: 24px; color: var(--accent); margin-bottom: 12px; display: block; }
+.safe p { margin: 0; color: var(--ink-2); font-size: 16px; }
+
+/* Footer */
+footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--ink-3); font-size: 15px; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.foot .brand { font-size: 17px; gap: 8px; }
+.foot .brand img { width: 24px; height: 24px; }
+.foot nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.foot nav a { color: var(--ink-2); display: inline-flex; align-items: center; min-height: 48px; }
+
+@media (max-width: 960px) {
+  .two { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .tools { grid-template-columns: minmax(0, 1fr); }
+  .tools li:nth-child(2) { border-top: 0; }
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .flow li + li::before { content: '\2193'; left: 24px; top: -24px; transform: none; }
+}
+@media (max-width: 720px) {
+  :root { --gutter: 16px; }
+  body { font-size: 16px; }
+  .top { height: 72px; }
+  .brand { font-size: 20px; }
+  .brand img { height: 28px; width: 28px; }
+  .nav a:not(.btn):not(.keep) { display: none; }
+  .nav .btn { margin-left: 0; }
+  .hero { padding-top: 24px; padding-bottom: 40px; }
+  .hero h1 { font-size: 32px; line-height: 1.2; }
+  .lead { font-size: 18px; margin-bottom: 24px; }
+  .actions .btn { flex: 1 1 140px; }
+  .install { width: 100%; justify-content: space-between; }
+  .install code { font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+  section { padding: 48px 0; }
+  h2 { font-size: 26px; }
+  .intro { font-size: 16px; margin-bottom: 28px; }
+  .step + .step { margin-top: 40px; }
+  .code pre { font-size: 13px; }
+  .rows li, .tools li { grid-template-columns: 1fr; }
+  .safe { grid-template-columns: 1fr; gap: 24px; }
+  .ed-file { display: none; }
+}
+
+/* The flow is the main picture of this page: each box is a link to its step. */
+.flow a { color: inherit; text-decoration: none; display: block; }
+.flow a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.flow li:hover { border-color: var(--accent); }
+.flow li:nth-child(2) { border-color: var(--line); }
+.flow li:nth-child(2):hover { border-color: var(--accent); }
+.step { scroll-margin-top: 24px; }
+.hero h1, .lead { text-wrap: balance; }
+.cost { width: 100%; border-collapse: collapse; }
+.cost th, .cost td { text-align: left; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cost th { font-weight: 500; font-size: 15px; color: var(--ink-3); border-bottom-color: var(--line-2); }
+.cost td { color: var(--ink-2); }
+.cost td:first-child { color: var(--ink); }
+.cost td:last-child, .cost th:last-child { text-align: right; padding-right: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap top">
+  <div class="site-name">
+    <a class="brand" href="#main" aria-label="llmify home">
+      <img src="assets/llmify-mark.svg" alt="" width="54" height="54">
+      <span>llmify</span>
+    </a>
+    <a class="byline" href="https://ngnomads.dev/">by Ngnomads</a>
+  </div>
+  <nav class="nav" aria-label="Page">
+    <a class="keep" href="https://www.npmjs.com/package/@ng-nomads/llmify">npm</a>
+    <a class="btn" href="https://github.com/ng-nomads/llmify">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.5 9.5 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+      GitHub
+    </a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap hero">
+    <h1>Ship your Angular library with an AI skill</h1>
+    <p class="lead">llmify reads your built library and writes llms.txt files, an agent skill and a plugin. Your users install the plugin, and their AI agent uses the real API. It does not guess.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#flow">See the flow</a>
+      <div class="install">
+        <code id="hero-cmd">npx @ng-nomads/llmify llms --dist dist/ui</code>
+        <button class="copy" aria-live="polite" type="button" data-copy="hero-cmd" aria-label="Copy the llms command">Copy</button>
+      </div>
+    </div>
+    <p class="hero-links">Version 0.2.0 · Node 20 or later · <a href="https://www.npmjs.com/package/@ng-nomads/llmify">Package on npm</a> · <a href="https://github.com/ng-nomads/llmify">Source on GitHub</a></p>
+  </div>
+
+  <section id="flow" aria-labelledby="flow-title">
+    <div class="wrap">
+      <h2 id="flow-title">From the library to its users</h2>
+      <p class="intro">Each step uses the pages of the step before it. Stop at the step that you need.</p>
+      <ol class="flow">
+        <li><a href="#step-1"><strong>Your library</strong><span>The package that you build. You write no extra docs.</span></a></li>
+        <li><a href="#step-1"><strong>llms.txt</strong><span>One page per component, and an index.</span></a></li>
+        <li><a href="#step-2"><strong>Skill</strong><span>The pages, with rules for the agent.</span></a></li>
+        <li><a href="#step-3"><strong>Plugin</strong><span>The skill, ready to install. It ships in your npm package.</span></a></li>
+        <li><a href="#users"><strong>Your users</strong><span>Two commands in Claude Code or Codex.</span></a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="start" aria-labelledby="start-title">
+    <div class="wrap">
+      <h2 id="start-title">For the library team</h2>
+      <p class="intro">Build the library first. Then run the commands in the library repo. Here the build is in <code>dist/ui</code>.</p>
+
+      <div class="two step" id="step-1">
+        <div>
+          <h3><span class="num" aria-hidden="true">1</span>Make the llms.txt files</h3>
+          <p>llmify reads the built package: the types, the JSDoc comments and the default values. It writes one Markdown page per component, directive, pipe and service.</p>
+          <ul class="checks">
+            <li><code>llms.txt</code> is the index.</li>
+            <li><code>llms-full.txt</code> has all pages in one file.</li>
+            <li>Put them on your docs site, for agents that read the web.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="code">
+            <div class="code-head"><span>Terminal, in the library repo</span><button class="copy" aria-live="polite" type="button" data-copy="cmd-llms" aria-label="Copy: Terminal, in the library repo">Copy</button></div>
+<pre tabindex="0" id="cmd-llms"><code>npx @ng-nomads/llmify llms --dist dist/ui
+npx @ng-nomads/llmify check llms</code></pre>
+          </div><div class="code">
+            <div class="code-head"><span>llms/components/acme-button.md (short)</span></div>
+<pre tabindex="0" id="out-llms"><code># ButtonComponent
+
+A button for the main actions of a screen.
+
+- Import: `import { ButtonComponent } from '@acme/ui';`
+- Selector: `acme-button`
+
+## Inputs
+
+- `variant: AcmeButtonVariant = 'filled'`: The look of the button.
+- `aria-label: string` (required): The accessible name.</code></pre>
+          </div>
+        </div>
+      </div>
+      <div class="two step" id="step-2">
+        <div>
+          <h3><span class="num" aria-hidden="true">2</span>From llms.txt to a skill</h3>
+          <p>The same pages become the reference files of one <a href="https://agentskills.io">agent skill</a>. <code>SKILL.md</code> tells the agent when to use the library and lists each item.</p>
+          <p>Add your own rules, for example for themes and forms, with <code>--instructions</code>.</p>
+          <p>For one project or team, this step is enough: write the skill into <code>.claude/skills</code> or <code>.agents/skills</code>.</p>
+        </div>
+        <div>
+          <div class="code">
+            <div class="code-head"><span>Terminal</span><button class="copy" aria-live="polite" type="button" data-copy="cmd-skill" aria-label="Copy: Terminal">Copy</button></div>
+<pre tabindex="0" id="cmd-skill"><code>npx @ng-nomads/llmify skill --dist dist/ui \
+  --instructions docs/ai-instructions.md</code></pre>
+          </div><div class="code">
+            <div class="code-head"><span>Output</span></div>
+<pre tabindex="0" id="out-skill"><code>skills/acme-ui/
+├── SKILL.md              <span class="c">when to use it, the rules, the list</span>
+└── references/
+    ├── acme-button.md    <span class="c">the pages of step 1</span>
+    └── acme-card.md</code></pre>
+          </div>
+        </div>
+      </div>
+      <div class="two step" id="step-3">
+        <div>
+          <h3><span class="num" aria-hidden="true">3</span>From the skill to a plugin</h3>
+          <p>A plugin is the skill with the files that Claude Code and Codex need to install it. Both tools read the same skill.</p>
+          <p>This command also makes the skill. To ship a plugin, you do not need to run steps 1 and 2 first.</p>
+        </div>
+        <div>
+          <div class="code">
+            <div class="code-head"><span>Terminal</span><button class="copy" aria-live="polite" type="button" data-copy="cmd-plugin" aria-label="Copy: Terminal">Copy</button></div>
+<pre tabindex="0" id="cmd-plugin"><code>npx @ng-nomads/llmify plugin --dist dist/ui --out dist/ui/plugin</code></pre>
+          </div><div class="code">
+            <div class="code-head"><span>Output</span></div>
+<pre tabindex="0" id="out-plugin"><code>dist/ui/plugin/
+├── .claude-plugin/       <span class="c">for Claude Code</span>
+├── .codex-plugin/        <span class="c">for Codex</span>
+├── .agents/plugins/      <span class="c">for Codex</span>
+├── skills/acme-ui/       <span class="c">the skill of step 2</span>
+└── README.md             <span class="c">the install commands for your users</span></code></pre>
+          </div>
+        </div>
+      </div>
+      <div class="two step" id="step-4">
+        <div>
+          <h3><span class="num" aria-hidden="true">4</span>Deploy it with the library</h3>
+          <p>The plugin is in the built package, so it goes to npm with the library. You need no extra repository, and the plugin always has the version of the library.</p>
+          <p>If your <code>package.json</code> has a <code>files</code> list, add <code>plugin</code> to it.</p>
+        </div>
+        <div>
+          <div class="code">
+            <div class="code-head"><span>Terminal</span><button class="copy" aria-live="polite" type="button" data-copy="cmd-publish" aria-label="Copy: Terminal">Copy</button></div>
+<pre tabindex="0" id="cmd-publish"><code>cd dist/ui
+npm publish</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="users" aria-labelledby="users-title">
+    <div class="wrap two">
+      <div>
+        <h2 id="users-title">For the users of the library</h2>
+        <p class="intro">They have the package already, so they install the plugin from <code>node_modules</code>.</p>
+        <p class="intro">Then they ask for a screen as usual. The agent finds the skill, opens the page of each component that it needs, and writes the correct import and inputs.</p>
+      </div>
+      <div>
+        <div class="code ed">
+          <div class="code-head">
+            <div class="ed-switch" role="tablist" aria-label="Agent">
+              <button type="button" role="tab" id="tab-claude" aria-controls="ed-claude" aria-selected="true">Claude Code</button>
+              <button type="button" role="tab" id="tab-codex" aria-controls="ed-codex" aria-selected="false" tabindex="-1">Codex</button>
+            </div>
+            <span class="ed-file">Terminal, in the app</span>
+            <button class="copy" aria-live="polite" type="button" data-copy="ed-claude" aria-label="Copy the install commands">Copy</button>
+          </div>
+<pre tabindex="0" id="ed-claude" role="tabpanel" aria-labelledby="tab-claude"><code>npm install @acme/ui
+claude plugin marketplace add ./node_modules/@acme/ui/plugin
+claude plugin install acme-ui@acme-ui</code></pre>
+<pre tabindex="0" id="ed-codex" role="tabpanel" aria-labelledby="tab-codex" hidden><code>npm install @acme/ui
+codex plugin marketplace add ./node_modules/@acme/ui/plugin
+codex plugin add acme-ui@acme-ui</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="context" aria-labelledby="context-title">
+    <div class="wrap two">
+      <div>
+        <h2 id="context-title">One skill per library</h2>
+        <p class="intro">An agent keeps the description of every skill in its context, all the time. So llmify makes one skill for the library, not one per component. A component page loads only when the agent needs it.</p>
+        <p class="after">Estimates for Angular Material 22 with 196 items. One skill per item would keep about 8,000 tokens in every session. llmify prints the numbers for your library.</p>
+      </div>
+      <table class="cost">
+        <thead><tr><th scope="col">What loads</th><th scope="col">When</th><th scope="col">Tokens</th></tr></thead>
+        <tbody>
+          <tr><td>Name and description</td><td>Always</td><td>about 160</td></tr>
+          <tr><td><code>SKILL.md</code></td><td>The agent uses the library</td><td>about 4,100</td></tr>
+          <tr><td>One component page</td><td>The agent needs that component</td><td>about 340</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="more" aria-labelledby="more-title">
+    <div class="wrap">
+      <h2 id="more-title">Good to know</h2>
+      <ul class="rows">
+        <li><span class="name">Leave out components</span><p>Use a class name, a selector, an import path or a kind.<span class="flag"><code>--exclude "*Dialog*,kind:service"</code></span></p></li>
+        <li><span class="name">Same component name</span><p>The folder of a page is its import path, so <code>@acme/ui/a</code> and <code>@acme/ui/b</code> can both have a <code>CardComponent</code>.</p></li>
+        <li><span class="name">Examples</span><p>llmify uses your JSDoc examples. With <code>--docs</code> it also reads Storybook, Compodoc and <a href="https://neodocs.ngnomads.dev/">neo-docs</a> data.</p></li>
+        <li><span class="name">Better pages</span><p>Write JSDoc comments on inputs and outputs. They are the descriptions in the pages.</p></li>
+        <li><span class="name">Safe</span><p>llmify reads files. It never runs the code of the library, and it never replaces a file that it did not make.</p></li>
+        <li><span class="name">MCP server</span><p>Do you want live lookups in place of files? Use <a href="https://mcpify.ngnomads.dev/">mcpify</a>. It reads the library in the same way.</p></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#main" aria-label="llmify home">
+      <img src="assets/llmify-mark.svg" alt="" width="24" height="24">
+      <span>llmify</span>
+    </a>
+    <nav aria-label="Links">
+      <a href="https://www.npmjs.com/package/@ng-nomads/llmify">Package on npm</a>
+      <a href="https://github.com/ng-nomads/llmify">Source on GitHub</a>
+      <a href="https://github.com/ng-nomads/llmify/issues">Report an issue</a>
+      <a href="https://ngnomads.dev">ng-nomads</a>
+      <span>MIT license</span>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // Editor switch: show the config for one editor. The arrow keys move between the tabs.
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.ed-switch [role="tab"]'));
+    var card = document.querySelector('.code.ed');
+    if (!card) return;
+    var select = function (tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      var id = tab.getAttribute('aria-controls');
+      card.querySelectorAll('[data-for]').forEach(function (f) { f.hidden = f.dataset.for !== id; });
+      card.querySelector('.copy').dataset.copy = id;
+    };
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(tab); });
+      tab.addEventListener('keydown', function (e) {
+        var next;
+        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+        else if (e.key === 'ArrowLeft') next = tabs[(i + tabs.length - 1) % tabs.length];
+        else if (e.key === 'Home') next = tabs[0];
+        else if (e.key === 'End') next = tabs[tabs.length - 1];
+        else return;
+        e.preventDefault(); select(next); next.focus();
+      });
+    });
+  })();
+  // Copy buttons: copy the text of the element named in data-copy, then say "Copied" for 2 s.
+  document.querySelectorAll('[data-copy]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var text = document.getElementById(button.dataset.copy).textContent.replace(/\s{2,}#.*$/gm, '');
+      var name = button.getAttribute('aria-label');
+      var done = function (label) {
+        button.textContent = label; button.setAttribute('aria-label', label);
+        setTimeout(function () { button.textContent = 'Copy'; button.setAttribute('aria-label', name); }, 2000);
+      };
+      if (!navigator.clipboard) { done('Copy failed'); return; }
+      navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Copy failed'); });
+    });
+  });
+</script>
+</body>
+</html>

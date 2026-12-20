@@ -1,12 +1,13 @@
 /** Reads one Angular library with mcpify and keeps the items that an app can use. */
 import { readFileSync } from 'node:fs';
 import { collectLibrary, type ApiItem, type CollectOptions, type LibraryModel } from '@ng-nomads/mcpify';
+import { filterItems, type FilterOptions } from './filter-items.js';
 import { makeSlugs } from './make-slugs.js';
 
 /** What to read: an installed package (`packageName`) or a built package folder (`packageFolder`). */
-export type ReadOptions = Pick<CollectOptions, 'packageName' | 'packageFolder' | 'root' | 'docsDirs'>;
+export type ReadOptions = Pick<CollectOptions, 'packageName' | 'packageFolder' | 'root' | 'docsDirs'> & FilterOptions;
 
-/** One exported item, with the name of its file. */
+/** One exported item. `slug` is its file without `.md`: `acme-button`, or `card/card` for `@acme/ui/card`. */
 export interface LibraryItem {
   slug: string;
   api: ApiItem;
@@ -30,16 +31,19 @@ const KIND_TITLES = { component: 'Components', directive: 'Directives', pipe: 'P
 const INTERNAL_PATH = /\/(testing|private|internal)(\/|$)/;
 
 export function readLibrary(options: ReadOptions): Library {
-  const model = collectLibrary(options);
-  const items = model.items.filter((api) => isUsable(api, model)).sort(compareItems);
-  if (items.length === 0) throw new Error(`${model.name} has no exported components, directives, pipes or services. Is it a built Angular package?`);
-  const slugs = makeSlugs(items);
+  const { include, exclude, ...source } = options;
+  const model = collectLibrary(source);
+  const apis = model.items.filter((api) => isUsable(api, model)).sort(compareItems);
+  if (apis.length === 0) throw new Error(`${model.name} has no exported components, directives, pipes or services. Is it a built Angular package?`);
+  const slugs = makeSlugs(apis, model.name);
+  const items = filterItems(apis.map((api, index) => ({ slug: slugs[index] as string, api })), { include, exclude });
+  if (items.length === 0) throw new Error('--include and --exclude leave no items.');
   return {
     name: model.name,
     version: model.version ?? '0.0.0',
     description: model.description ?? '',
     license: readLicense(model),
-    items: items.map((api, index) => ({ slug: slugs[index] as string, api })),
+    items,
     model,
   };
 }

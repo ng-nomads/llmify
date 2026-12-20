@@ -15,7 +15,7 @@ const DEFAULT_OUT: Record<MakeCommand, string> = { llms: 'llms', skill: 'skills'
 
 export function runMake(command: MakeCommand, options: CliOptions): string {
   if (!options.package === !options.dist) throw new Error('Give one of --package <name> and --dist <dir>. Run "llmify help".');
-  const library = readLibrary({ packageName: options.package, packageFolder: options.dist, root: options.root, docsDirs: options.docs });
+  const library = readLibrary({ packageName: options.package, packageFolder: options.dist, root: options.root, docsDirs: options.docs, include: options.include, exclude: options.exclude });
   const files = makeFiles(command, library, options);
   const outDir = resolve(options.out ?? DEFAULT_OUT[command]);
   writeFiles(outDir, files, command === 'skill' ? `skill ${library.name}` : command);

@@ -8,7 +8,7 @@ An AI assistant that does not know your library guesses selectors, input names a
 | --- | --- | --- |
 | `llmify llms` | `llms.txt`, `llms-full.txt` and one Markdown page per exported item | Your docs site or your npm package |
 | `llmify skill` | One [agent skill](https://agentskills.io) with a reference file per item | A project or a team |
-| `llmify plugin` | A repository with the skill and the manifests | All users of your library |
+| `llmify plugin` | The skill with the manifests, to ship in your npm package | All users of your library |
 | `llmify check` | The problems of an `llms.txt` folder or a live site | CI |
 
 ## Get started
@@ -33,6 +33,21 @@ llms/
     ├── acme-button.md       import, selector, inputs, outputs, slots, types, example
     └── acme-card.md
 ```
+
+#### File names and folders
+
+The folder is the path that you import from, and the file name is the selector:
+
+| Import | Selector | File in `components/` |
+| --- | --- | --- |
+| `ButtonComponent` from `@acme/ui` | `acme-button` | `acme-button.md` |
+| `CardComponent` from `@acme/ui/dashboard` | `acme-card` | `dashboard/acme-card.md` |
+| `CardComponent` from `@acme/ui/shop` | `acme-card` | `shop/acme-card.md` |
+| `TooltipDirective` from `@acme/ui` | `[acmeTooltip]` | `tooltip.md` (the class name, because it is not an element) |
+
+So two components with the same name stay apart. When two items of one import path have the same selector, the second file also has the class name, for example `acme-button--new-button.md`, and each file names the other item.
+
+The folders of your source code are not used. The skill has the same folders in `references/`.
 
 Use `--base-url https://ui.acme.dev/` when the files have a fixed address. To publish the files with your package, write them into it before `npm publish`: `--out dist/ui/llms`.
 
@@ -67,19 +82,56 @@ plugin/
 └── README.md                how to install it
 ```
 
+#### In your npm package (recommended)
+
+You need no extra repository. Write the plugin into the built package, then publish the package as usual:
+
+```sh
+npx @ng-nomads/llmify plugin --dist dist/ui --out dist/ui/plugin
+cd dist/ui && npm publish
+```
+
+Your users have the package already, so they install the plugin from `node_modules`:
+
+```sh
+claude plugin marketplace add ./node_modules/@acme/ui/plugin
+claude plugin install acme-ui@acme-ui
+
+codex plugin marketplace add ./node_modules/@acme/ui/plugin
+codex plugin add acme-ui@acme-ui
+```
+
+Use the folder name `plugin`: the generated README names it. If the package has a `files` list, add `plugin` to it.
+
+#### In a GitHub repository
+
+With a repository, users can install the plugin without the library. llmify does not create the repository. `--repo` only puts its name into the install commands of the README:
+
 ```sh
 npx @ng-nomads/llmify plugin --dist dist/ui --repo acme/ui-plugin
 ```
 
-Push the folder to the GitHub repository. Your users then install it:
+Push the content of `plugin/` to that repository. The users then run `claude plugin marketplace add acme/ui-plugin`.
+
+## Leave out components
 
 ```sh
-claude plugin marketplace add acme/ui-plugin
-claude plugin install acme-ui@acme-ui
-
-codex plugin marketplace add acme/ui-plugin
-codex plugin add acme-ui@acme-ui
+npx @ng-nomads/llmify llms --dist dist/ui --exclude HostLogicComponent
+npx @ng-nomads/llmify llms --dist dist/ui --exclude "*Dialog*,kind:service"
+npx @ng-nomads/llmify llms --dist dist/ui --include "acme-button,acme-card"
 ```
+
+`--exclude` and `--include` work with `llms`, `skill` and `plugin`. An item that is left out has no page and is in no list. A pattern can be:
+
+| Pattern | Example |
+| --- | --- |
+| Class name | `ButtonComponent` |
+| Selector or pipe name | `acme-button`, `[acmeTooltip]` |
+| File name, without `.md` | `confirm-dialog` |
+| Import path | `@acme/ui/charts` |
+| Kind | `kind:component`, `kind:directive`, `kind:pipe`, `kind:service` |
+
+`*` stands for any text. Put quotes around a pattern with `*` or `[`. Use a comma for more patterns, or repeat the option. `--exclude` wins over `--include`. A pattern that matches nothing is an error, so you see a typing error or a new name at once.
 
 ## One skill per library: the context stays small
 
@@ -90,10 +142,10 @@ The content loads in three steps. These are the numbers for Angular Material 22 
 | Step | What loads | When | Tokens |
 | --- | --- | --- | --- |
 | 1 | The name and the description | Always | about 160 |
-| 2 | `SKILL.md`: the rules and the list of items | The agent uses the library | about 3,800 |
-| 3 | `references/<name>.md` | The agent needs that item | about 300 each |
+| 2 | `SKILL.md`: the rules and the list of items | The agent uses the library | about 4,100 |
+| 3 | `references/<name>.md` | The agent needs that item | about 340 each |
 
-One skill per item would keep about 8,000 tokens in every session, also when nobody uses the library. All files together have about 61,000 tokens, and no step loads them all.
+One skill per item would keep about 8,000 tokens in every session, also when nobody uses the library. All files together have about 70,000 tokens, and no step loads them all.
 
 llmify keeps it small for you:
 
@@ -109,9 +161,9 @@ llmify keeps it small for you:
 ```text
 Context of the agent (about, in tokens):
   always          157  (name and description)
-  skill in use    3781  (SKILL.md)
-  per item        292  (average; the largest is 1039)
-  all files       60969  (never loaded together)
+  skill in use    4145  (SKILL.md)
+  per item        335  (average; the largest is 1039)
+  all files       69890  (never loaded together)
 ```
 
 The numbers are an estimate: 4 characters are one token. Your own instructions are part of `SKILL.md`, so keep them short: with long instructions it can go above the limit.
@@ -128,7 +180,7 @@ The text goes into `SKILL.md` or `llms.txt`, before the list of items.
 
 ## Where the content comes from
 
-llmify uses [mcpify](https://mcpify.ngnomads.dev/) to read the package: the types, the JSDoc comments and the default values. With `--docs <folder>` it also reads examples from Storybook, Compodoc or [neo-docs](https://neodocs.ngnomads.dev/) data. Without a written example, it makes one from the API and says so.
+llmify uses [mcpify](https://mcpify.ngnomads.dev/) to read the package: the types, the JSDoc comments and the default values. Inputs and outputs of base classes in the same package are included. With `--docs <folder>` it also reads examples from Storybook, Compodoc or [neo-docs](https://neodocs.ngnomads.dev/) data. Without a written example, it makes one from the API and says so.
 
 It reads files only and never runs library code. The text of the library goes into the files as it is, so read the result before you publish it for a library that is not yours.
 
@@ -162,11 +214,13 @@ llmify keeps a list of its files in `.llmify.json`. The next run removes pages o
 | `--dist <dir>` | A built package folder, instead of `--package`. |
 | `--root <dir>` | The folder to search `node_modules` from. Default: the current folder. |
 | `--docs <dir>` | A folder with Storybook, Compodoc or neo-docs data. Repeatable. |
+| `--exclude <pattern>` | Leave out items. See [Leave out components](#leave-out-components). Repeatable. |
+| `--include <pattern>` | Keep only these items. Repeatable. |
 | `-o, --out <dir>` | The output folder. Default: `llms`, `skills` or `plugin`. |
 | `--instructions <file>` | Your own instructions, in Markdown. |
 | `--base-url <url>` | `llms`: the address that the files are served from. |
 | `--name <name>` | `skill`, `plugin`: the name. Default: `@acme/ui` gives `acme-ui`. |
-| `--repo <owner/repo>` | `plugin`: the repository, for the install commands in the README. |
+| `--repo <owner/repo>` | `plugin`: a GitHub repository for the install commands in the README. Default: `node_modules`. |
 | `--plugin-version <v>` | `plugin`: the version. Default: the version of the library. |
 
 ## License

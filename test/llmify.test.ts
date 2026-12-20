@@ -7,6 +7,7 @@ import { checkLlmsFolder } from '../src/check/check-llms-folder.js';
 import { checkLlmsText } from '../src/check/check-llms-text.js';
 import { checkSite, listLlmsUrls, listMarkdownUrls } from '../src/check/check-site.js';
 import { describeItem } from '../src/library/describe-item.js';
+import { findTypes, usePublicNames } from '../src/library/find-types.js';
 import { codeBlock, summarize } from '../src/library/markdown.js';
 import { makeSlugs, toKebabCase } from '../src/library/make-slugs.js';
 import { readLibrary, type Library } from '../src/library/read-library.js';
@@ -36,9 +37,9 @@ describe('library', () => {
   });
 
   test('file names are short, safe and unique', () => {
-    const items = [['ButtonComponent', 'x-button'], ['TooltipDirective', '[xTooltip]'], ['TooltipComponent', undefined], ['Pipe', undefined]]
-      .map(([name, selector]) => ({ name, selector }) as Library['items'][number]['api']);
-    expect(makeSlugs(items)).toEqual(['x-button', 'tooltip', 'tooltip-2', 'pipe']);
+    const items = [['ButtonComponent', 'x-button', ''], ['NewButtonComponent', 'x-button', ''], ['TooltipDirective', '[xTooltip]', ''], ['TooltipComponent', undefined, ''], ['Pipe', undefined, ''], ['CardComponent', undefined, '/a'], ['CardComponent', undefined, '/b'], ['DateComponent', 'x-date', '/forms/DatePicker']]
+      .map(([name, selector, path]) => ({ name, selector, importPath: `@acme/ui${path}` }) as Library['items'][number]['api']);
+    expect(makeSlugs(items, '@acme/ui')).toEqual(['x-button', 'x-button--new-button', 'tooltip', 'tooltip--tooltip-component', 'pipe', 'a/card', 'b/card', 'forms/date-picker/x-date']);
     expect(toKebabCase('@acme/ui')).toBe('acme-ui');
     expect(toKebabCase('HTMLViewer')).toBe('html-viewer');
   });
@@ -46,6 +47,31 @@ describe('library', () => {
   test('a code block is safe when the code has a fence', () => {
     expect(codeBlock('md', '```ts\n```')).toBe('````md\n```ts\n```\n````');
     expect(summarize('First one. Second one.')).toBe('First one.');
+  });
+});
+
+describe('include and exclude', () => {
+  const namesOf = (filter: { include?: string[]; exclude?: string[] }) => readLibrary({ packageName: '@acme/ui', root, ...filter }).items.map(({ api }) => api.name);
+
+  test.each([['ButtonComponent'], ['acme-button'], ['buttoncomp*'], ['acme-but*']])('%s leaves out the button', (pattern) => {
+    expect(namesOf({ exclude: [pattern] })).toEqual(namesOf({}).filter((name) => name !== 'ButtonComponent'));
+  });
+
+  test('patterns can be a selector in brackets, a kind or a list', () => {
+    expect(namesOf({ exclude: ['[acmeTooltip]'] })).not.toContain('TooltipDirective');
+    expect(namesOf({ exclude: ['kind:component, kind:service'] })).toEqual(['TooltipDirective', 'TruncatePipe']);
+    expect(namesOf({ include: ['kind:component'], exclude: ['*Dialog*', 'HostLogicComponent'] })).toEqual(['ButtonComponent', 'CardComponent', 'TextFieldComponent']);
+  });
+
+  test('an item that is left out is in no file', () => {
+    const small = readLibrary({ packageName: '@acme/ui', root, exclude: ['ButtonComponent'] });
+    const texts = [...makeLlmsFiles(small), ...makePluginFiles(small)];
+    expect(texts.filter(([file, text]) => file.includes('acme-button') || text.includes('ButtonComponent'))).toEqual([]);
+  });
+
+  test('a pattern without a match and an empty result are errors', () => {
+    expect(() => namesOf({ exclude: ['Buton'] })).toThrow('--exclude matches no item: Buton');
+    expect(() => namesOf({ exclude: ['*'] })).toThrow(/leave no items/);
   });
 });
 
@@ -60,6 +86,30 @@ describe('llms', () => {
     expect(page).toContain("type AcmeButtonVariant = 'filled' | 'outlined' | 'text';");
     expect(page).not.toContain('pressedChange');
     expect(files.get('llms-full.txt')).toContain('\n## ButtonComponent\n');
+  });
+
+  test('a page has the inputs of the base class', () => {
+    const field = library.items.find(({ api }) => api.name === 'TextFieldComponent')!;
+    expect(describeItem(library, field)).toContain('- `label: ');
+    expect(describeItem(library, field)).not.toContain('- Extends:');
+    expect(describeItem(library, { slug: 'x', api: { ...field.api, extends: 'MatTooltip' } })).toContain('- Extends: `MatTooltip`');
+  });
+
+  test('a type that the bundler renamed has its public name and its own values', () => {
+    const types = [{ name: 'Size', signature: "type Size$1 = 'small' | 'large'" }, { name: 'Tone', signature: "type Tone = 'red'" }].map((type) => ({ ...type, kind: 'type' }));
+    const model = { ...library.model, items: types } as unknown as Library['model'];
+    expect(findTypes(model, ['Size$1'])).toEqual(["type Size$1 = 'small' | 'large'"]);
+    expect(findTypes(model, ['Size'])).toEqual([]);
+    const twoPaths = { ...model, items: ['a', 'b'].map((path) => ({ name: 'Size', kind: 'type', importPath: path, signature: `type Size = '${path}'` })) } as unknown as Library['model'];
+    expect(findTypes(twoPaths, ['Size'], 'a')).toEqual(["type Size = 'a'"]);
+    expect(usePublicNames(model, 'size: Size$1, other: Other$1')).toBe('size: Size, other: Other$1');
+  });
+
+  test('two items with the same selector name each other', () => {
+    const button = library.items[0]!;
+    const twin = { slug: 'twin', api: { ...button.api, name: 'NewButtonComponent' } };
+    const page = describeItem({ ...library, items: [...library.items, twin] }, twin);
+    expect(page).toContain('- Same selector as: `ButtonComponent` from `@acme/ui`. Import only one of them.');
   });
 
   test('methods: a component shows the documented ones, a service shows all, and hooks of Angular never show', () => {
@@ -89,8 +139,9 @@ describe('skill and plugin', () => {
     const skill = files.get('acme-ui/SKILL.md') as string;
     expect(skill).toMatch(/^---\nname: acme-ui\ndescription: "Use when [^\n]*"\nmetadata:\n/);
     expect(files.size).toBe(library.items.length + 1);
-    const names = [...skill.matchAll(/^- ([a-z0-9-]+)(:|$)/gm)].map((match) => match[1]);
+    const names = [...skill.matchAll(/^- ([a-z0-9/-]+)(:|$)/gm)].map((match) => match[1]);
     expect(names).toEqual(library.items.map((item) => item.slug));
+    expect(names).toContain('tooltip/tooltip');
   });
 
   test('text of the library cannot break the front matter, and the description has a limit', () => {
@@ -129,6 +180,7 @@ describe('skill and plugin', () => {
     expect(read('.agents/plugins/marketplace.json').plugins[0].policy.installation).toBe('AVAILABLE');
     expect(files.has('skills/acme-ui/SKILL.md')).toBe(true);
     expect(files.get('README.md')).toContain('claude plugin marketplace add acme/ui-plugin');
+    expect(makePluginFiles(library).get('README.md')).toContain('claude plugin marketplace add ./node_modules/@acme/ui/plugin');
     expect(() => makePluginFiles(library, { name: 'claude-acme' })).toThrow(/reserved/);
   });
 });

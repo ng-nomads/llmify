@@ -10,6 +10,8 @@ const CLI_FLAGS = {
   dist: { type: 'string' },
   root: { type: 'string' },
   docs: { type: 'string', multiple: true },
+  include: { type: 'string', multiple: true },
+  exclude: { type: 'string', multiple: true },
   out: { type: 'string', short: 'o' },
   name: { type: 'string' },
   instructions: { type: 'string' },
@@ -45,7 +47,7 @@ Usage:
   llmify skill  (--package <name> | --dist <dir>) [--out skills] [--name <skill>]
       Write one agent skill for the library. For a project: --out .claude/skills or --out .agents/skills.
   llmify plugin (--package <name> | --dist <dir>) [--out plugin] [--repo <owner/repo>]
-      Write a plugin repository with the skill, for Claude Code and Codex.
+      Write a plugin with the skill, for Claude Code and Codex. To ship it in the npm package: --out <dist>/plugin.
   llmify check  [<folder> | <url>]
       Check an llms.txt folder (default: llms) or a page of a live site.
 
@@ -54,6 +56,9 @@ Options:
   --dist <dir>             A built package folder (with package.json) instead of --package.
   --root <dir>             Folder to search node_modules from (default: current folder).
   --docs <dir>             Folder with Storybook, Compodoc or neo-docs data. Repeatable.
+  --exclude <pattern>      Leave out items: class, selector, file name, import path or kind:pipe. Repeatable.
+                           Use * for any text and a comma between patterns: --exclude "*Dialog*,kind:service"
+  --include <pattern>      Keep only these items. Same patterns. --exclude wins.
   -o, --out <dir>          Output folder.
   --instructions <file>    Markdown of the library team: rules for themes, forms, and so on.
   --name <name>            Name of the skill and the plugin (default: @acme/ui -> acme-ui).

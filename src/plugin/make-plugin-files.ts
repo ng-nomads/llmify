@@ -1,5 +1,5 @@
 /**
- * A plugin repository with the skill of the library. Claude Code and Codex read the same skill;
+ * A plugin with the skill of the library, to ship in the npm package or in a repository. Claude Code and Codex read the same skill;
  * each one has its own manifest and marketplace file.
  */
 import type { FileMap } from '../output/write-files.js';
@@ -8,7 +8,7 @@ import { makeSkillFiles, readSkillName, type SkillOptions } from '../skill/make-
 import { writePluginReadme } from './write-plugin-readme.js';
 
 export interface PluginOptions extends SkillOptions {
-  /** The GitHub repository of the plugin, `owner/repo`. Only for the README. */
+  /** A GitHub repository, `owner/repo`, for the install commands in the README. Default: the plugin is in the npm package. */
   repo?: string;
   /** The version of the plugin (default: the version of the library). */
   version?: string;
