@@ -1,0 +1,62 @@
+{
+  "name": "@ng-nomads/llmify",
+  "version": "0.1.0",
+  "description": "Make llms.txt files, an agent skill and a plugin for Claude Code and Codex from any Angular library.",
+  "keywords": [
+    "angular",
+    "llms.txt",
+    "llms",
+    "ai",
+    "agent-skills",
+    "skills",
+    "plugin",
+    "claude",
+    "codex",
+    "documentation",
+    "component-library"
+  ],
+  "homepage": "https://github.com/ng-nomads/llmify#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ng-nomads/llmify.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ng-nomads/llmify/issues"
+  },
+  "license": "MIT",
+  "author": "ng-nomads",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "llmify": "./dist/cli/main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "prepublishOnly": "npm run check && npm run build && npm test"
+  },
+  "dependencies": {
+    "@ng-nomads/mcpify": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
+  }
+}

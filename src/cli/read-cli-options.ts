@@ -1,0 +1,62 @@
+/** Reads the command line. */
+import { readFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+
+export const COMMANDS = ['llms', 'skill', 'plugin', 'check', 'help', 'version'] as const;
+export type CommandName = (typeof COMMANDS)[number];
+
+const CLI_FLAGS = {
+  package: { type: 'string', short: 'p' },
+  dist: { type: 'string' },
+  root: { type: 'string' },
+  docs: { type: 'string', multiple: true },
+  out: { type: 'string', short: 'o' },
+  name: { type: 'string' },
+  instructions: { type: 'string' },
+  'base-url': { type: 'string' },
+  repo: { type: 'string' },
+  'plugin-version': { type: 'string' },
+  help: { type: 'boolean', short: 'h' },
+  version: { type: 'boolean', short: 'v' },
+} as const;
+
+export function readCliOptions(args: string[]) {
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, strict: true, options: CLI_FLAGS });
+  const [first = 'help', target, extra] = positionals;
+  if (!(COMMANDS as readonly string[]).includes(first)) throw new Error(`Unknown command "${first}". Run "llmify help".`);
+  const unexpected = first === 'check' ? extra : target;
+  if (unexpected) throw new Error(`Unexpected argument "${unexpected}".`);
+  const command: CommandName = values.version ? 'version' : values.help ? 'help' : (first as CommandName);
+  return { ...values, command, target };
+}
+
+export type CliOptions = ReturnType<typeof readCliOptions>;
+
+export function readLlmifyVersion(): string {
+  const text = readFileSync(new URL('../../package.json', import.meta.url), 'utf8');
+  return (JSON.parse(text) as { version: string }).version;
+}
+
+export const HELP_TEXT = `llmify: llms.txt files, an agent skill and a plugin for any Angular library.
+
+Usage:
+  llmify llms   (--package <name> | --dist <dir>) [--out llms] [--base-url <url>]
+      Write llms.txt, llms-full.txt and one Markdown page per exported item.
+  llmify skill  (--package <name> | --dist <dir>) [--out skills] [--name <skill>]
+      Write one agent skill for the library. For a project: --out .claude/skills or --out .agents/skills.
+  llmify plugin (--package <name> | --dist <dir>) [--out plugin] [--repo <owner/repo>]
+      Write a plugin repository with the skill, for Claude Code and Codex.
+  llmify check  [<folder> | <url>]
+      Check an llms.txt folder (default: llms) or a page of a live site.
+
+Options:
+  -p, --package <name>     Installed package to read from node_modules.
+  --dist <dir>             A built package folder (with package.json) instead of --package.
+  --root <dir>             Folder to search node_modules from (default: current folder).
+  --docs <dir>             Folder with Storybook, Compodoc or neo-docs data. Repeatable.
+  -o, --out <dir>          Output folder.
+  --instructions <file>    Markdown of the library team: rules for themes, forms, and so on.
+  --name <name>            Name of the skill and the plugin (default: @acme/ui -> acme-ui).
+  --plugin-version <v>     Version of the plugin (default: the version of the library).
+  -h, --help               Show this help.
+  -v, --version            Show the version.`;
