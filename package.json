@@ -30,7 +30,7 @@
     "node": ">=20"
   },
   "bin": {
-    "llmify": "./dist/cli/main.js"
+    "llmify": "dist/cli/main.js"
   },
   "exports": {
     ".": {
