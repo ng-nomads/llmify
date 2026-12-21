@@ -13,32 +13,32 @@ An AI assistant that does not know your library guesses selectors, input names a
 
 ## Who does what: three short stories
 
-**1. The library owner.** Mr Bharath builds the Angular library `@acme/ui`. He adds one line to his release script:
+**1. The library owner.** A team builds the Angular library `@acme/ui`. They add one line to their release script:
 
 ```sh
 npx @ng-nomads/llmify plugin --dist dist/ui --out dist/ui/plugin --instructions docs/ai-rules.md
 cd dist/ui && npm publish
 ```
 
-Now every copy of `@acme/ui` carries a plugin in `node_modules/@acme/ui/plugin`. He writes no docs by hand. His rules file, for example "one filled button per screen", travels with it.
+Now every copy of `@acme/ui` carries a plugin in `node_modules/@acme/ui/plugin`. They write no docs by hand. Their rules file, for example "one filled button per screen", travels with it.
 
-**2. The app team, when the library ships the plugin.** Bharathi builds an app with `@acme/ui`. She runs `npm install` as always, then turns the plugin on one time:
+**2. The app team, when the library ships the plugin.** An app developer builds an app with `@acme/ui`. They run `npm install` as always, then turn the plugin on one time:
 
 ```sh
 claude plugin marketplace add ./node_modules/@acme/ui/plugin
 claude plugin install acme-ui@acme-ui
 ```
 
-When she asks her agent for "a form with a save button", it reads the skill and uses `<acme-button>` with the real inputs. It does not invent `<acme-btn color="primary">`. After each update of `@acme/ui`, she gets the new skill with the package.
+When they ask their agent for "a form with a save button", it reads the skill and uses `<acme-button>` with the real inputs. It does not invent `<acme-btn color="primary">`. After each update of `@acme/ui`, they get the new skill with the package.
 
-**3. The app team, when the library ships nothing.** Bharathi also uses `@other/charts`. Its team never heard of llmify. She only needs the package name. In her app:
+**3. The app team, when the library ships nothing.** The same developer also uses `@other/charts`. Its team never heard of llmify. The developer only needs the package name. In the app:
 
 ```sh
 npx @ng-nomads/llmify skill --package @other/charts --out .claude/skills    # Claude Code
 npx @ng-nomads/llmify skill --package @other/charts --out .agents/skills    # Codex, Vibe and others
 ```
 
-llmify reads the package from `node_modules` and writes the skill into her project. She commits it, so the whole team gets it. She runs the command again after each update of `@other/charts`.
+llmify reads the package from `node_modules` and writes the skill into the project. The developer commits it, so the whole team gets it, and runs the command again after each update of `@other/charts`.
 
 | You are | You have | Run | Your agent gets |
 | --- | --- | --- | --- |

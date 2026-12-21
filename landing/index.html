@@ -335,8 +335,8 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
       <ol class="stories">
         <li>
           <span class="who">The library owner</span>
-          <strong>Mr Bharath ships a plugin</strong>
-          <p>He builds the Angular library <code>@acme/ui</code>. He adds one line to his release script, with a short file of team rules. Every copy of the package now carries the plugin.</p>
+          <strong>The library ships a plugin</strong>
+          <p>A team builds the Angular library <code>@acme/ui</code>. They add one line to their release script, with a short file of team rules. Every copy of the package now carries the plugin.</p>
 <pre tabindex="0"><code>npx @ng-nomads/llmify plugin \
   --dist dist/ui \
   --out dist/ui/plugin \
@@ -345,8 +345,8 @@ cd dist/ui && npm publish</code></pre>
         </li>
         <li>
           <span class="who">The app team, the library ships a plugin</span>
-          <strong>Bharathi turns it on</strong>
-          <p>She installs <code>@acme/ui</code> as always and turns the plugin on one time. When she asks for "a form with a save button", the agent writes <code>&lt;acme-button&gt;</code> with the real inputs and follows the rules of Mr Bharath. Each update of the package brings the new skill.</p>
+          <strong>The app developer turns it on</strong>
+          <p>An app developer installs <code>@acme/ui</code> as always and turns the plugin on one time. When they ask for "a form with a save button", the agent writes <code>&lt;acme-button&gt;</code> with the real inputs and follows the rules of the library team. Each update of the package brings the new skill.</p>
 <pre tabindex="0"><code>npm install @acme/ui
 claude plugin marketplace add \
   ./node_modules/@acme/ui/plugin
@@ -355,8 +355,8 @@ claude plugin install \
         </li>
         <li>
           <span class="who">The app team, the library ships nothing</span>
-          <strong>Bharathi only knows the package name</strong>
-          <p>She also uses <code>@other/charts</code>, whose team never heard of llmify. She runs llmify in her app with the package name. It reads <code>node_modules</code> and writes the skill into her project. She commits it for her team and runs it again after each update.</p>
+          <strong>The app developer only knows the package name</strong>
+          <p>The same developer also uses <code>@other/charts</code>, whose team never heard of llmify. They run llmify in the app with the package name. It reads <code>node_modules</code> and writes the skill into the project. They commit it for the team and run it again after each update.</p>
 <pre tabindex="0"><code>npx @ng-nomads/llmify skill \
   --package @other/charts \
   --out .claude/skills
