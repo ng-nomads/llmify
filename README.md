@@ -31,14 +31,14 @@ claude plugin install acme-ui@acme-ui
 
 When they ask their agent for "a form with a save button", it reads the skill and uses `<acme-button>` with the real inputs. It does not invent `<acme-btn color="primary">`. After each update of `@acme/ui`, they get the new skill with the package.
 
-**3. The app team, when the library ships nothing.** The same developer also uses `@other/charts`. Its team never heard of llmify. The developer only needs the package name. In the app:
+**3. The app team, when the library ships nothing.** Now imagine that the team of `@acme/ui` never heard of llmify, so the package has no plugin. The app developer only needs the package name. In the app:
 
 ```sh
-npx @ng-nomads/llmify skill --package @other/charts --out .claude/skills    # Claude Code
-npx @ng-nomads/llmify skill --package @other/charts --out .agents/skills    # Codex, Vibe and others
+npx @ng-nomads/llmify skill --package @acme/ui --out .claude/skills    # Claude Code
+npx @ng-nomads/llmify skill --package @acme/ui --out .agents/skills    # Codex, Vibe and others
 ```
 
-llmify reads the package from `node_modules` and writes the skill into the project. The developer commits it, so the whole team gets it, and runs the command again after each update of `@other/charts`.
+llmify reads the package from `node_modules` and writes the skill into the project. The developer commits it, so the whole team gets it, and runs the command again after each update of `@acme/ui`. The skill is the same as in story 2, but without the rules of the library team.
 
 | You are | You have | Run | Your agent gets |
 | --- | --- | --- | --- |

@@ -331,7 +331,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
   <section id="stories" aria-labelledby="stories-title">
     <div class="wrap">
       <h2 id="stories-title">Who does what: three short stories</h2>
-      <p class="intro">One library owner, one app team, two libraries. The agent gets the same kind of skill in each story. Only the person who runs llmify changes.</p>
+      <p class="intro">One library, <code>@acme/ui</code>, and two people: the team that builds it and an app developer who uses it. The agent gets the same skill in each story. Only the person who runs llmify changes.</p>
       <ol class="stories">
         <li>
           <span class="who">The library owner</span>
@@ -354,11 +354,11 @@ claude plugin install \
   acme-ui@acme-ui</code></pre>
         </li>
         <li>
-          <span class="who">The app team, the library ships nothing</span>
+          <span class="who">The app team, if the library ships no plugin</span>
           <strong>The app developer only knows the package name</strong>
-          <p>The same developer also uses <code>@other/charts</code>, whose team never heard of llmify. They run llmify in the app with the package name. It reads <code>node_modules</code> and writes the skill into the project. They commit it for the team and run it again after each update.</p>
+          <p>Now imagine that the team of <code>@acme/ui</code> never heard of llmify, so the package has no plugin. The app developer runs llmify in the app with the package name. It reads <code>node_modules</code> and writes the same skill into the project, without the rules of the library team. They commit it for the team and run it again after each update.</p>
 <pre tabindex="0"><code>npx @ng-nomads/llmify skill \
-  --package @other/charts \
+  --package @acme/ui \
   --out .claude/skills
 # Codex, Vibe: --out .agents/skills</code></pre>
         </li>
@@ -524,10 +524,10 @@ codex plugin add acme-ui@acme-ui</code></pre>
 mkdir -p .vibe/plugins
 cp -R ./node_modules/@acme/ui/plugin .vibe/plugins/acme-ui
 # then /reload-plugins in Vibe 3</code></pre>
-<pre tabindex="0" id="ed-none" role="tabpanel" aria-labelledby="tab-none" hidden><code>npm install @other/charts
-npx @ng-nomads/llmify skill --package @other/charts --out .claude/skills
+<pre tabindex="0" id="ed-none" role="tabpanel" aria-labelledby="tab-none" hidden><code>npm install @acme/ui
+npx @ng-nomads/llmify skill --package @acme/ui --out .claude/skills
 # Codex and Vibe read .agents/skills:
-npx @ng-nomads/llmify skill --package @other/charts --out .agents/skills</code></pre>
+npx @ng-nomads/llmify skill --package @acme/ui --out .agents/skills</code></pre>
         </div>
       </div>
     </div>
