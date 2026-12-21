@@ -148,6 +148,16 @@ h3 { font-size: 18px; line-height: 1.4; font-weight: 500; margin: 0 0 6px; }
 
 /* Steps: number, text on the left, code on the right. */
 .step + .step { margin-top: 48px; }
+.table-wrap { overflow-x: auto; }
+.choose table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 16px; }
+.choose th, .choose td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.choose tr:last-child td { border-bottom: 0; }
+.choose th { font-weight: 500; color: var(--ink-3); font-size: 14px; background: var(--surface-2); }
+.choose td { color: var(--ink-2); }
+.choose { margin: -16px 0 12px; }
+.choose td:nth-child(2) { white-space: nowrap; }
+.choose td:nth-child(2) a { font-weight: 500; }
+.note-line { color: var(--ink-2); font-size: 15px; margin: 0 0 48px; }
 .step h3 { display: flex; align-items: center; gap: 12px; font-size: 20px; margin-bottom: 12px; }
 .num {
   width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid var(--accent); color: var(--accent);
@@ -317,7 +327,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
   <section id="flow" aria-labelledby="flow-title">
     <div class="wrap">
       <h2 id="flow-title">From the library to its users</h2>
-      <p class="intro">Each step uses the pages of the step before it. Stop at the step that you need.</p>
+      <p class="intro">This is how the content flows. You do not run a command per box: llmify makes the whole chain up to the box that you choose.</p>
       <ol class="flow">
         <li><a href="#step-1"><strong>Your library</strong><span>The package that you build. You write no extra docs.</span></a></li>
         <li><a href="#step-1"><strong>llms.txt</strong><span>One page per component, and an index.</span></a></li>
@@ -369,11 +379,22 @@ claude plugin install \
   <section id="start" aria-labelledby="start-title">
     <div class="wrap">
       <h2 id="start-title">For the library team</h2>
-      <p class="intro">Build the library first. Then run the commands in the library repo. Here the build is in <code>dist/ui</code>.</p>
+      <p class="intro">Choose what you want to ship. Each choice is one command and works alone: you do not run A before B or B before C. Build the library first; here the build is in <code>dist/ui</code>.</p>
+      <div class="table-wrap choose">
+        <table>
+          <thead><tr><th scope="col">You want</th><th scope="col">Choose</th><th scope="col">Command</th></tr></thead>
+          <tbody>
+            <tr><td>Docs that any AI tool can read, on your docs site</td><td><a href="#step-1">A</a></td><td><code>llmify llms</code></td></tr>
+            <tr><td>A skill for your own team or project only</td><td><a href="#step-2">B</a></td><td><code>llmify skill</code></td></tr>
+            <tr><td>Every user of your library gets the skill <strong>(most teams)</strong></td><td><a href="#step-3">C</a>, then publish</td><td><code>llmify plugin</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note-line">You can also do more than one, for example A for your docs site and C for npm. They use the same pages.</p>
 
       <div class="two step" id="step-1">
         <div>
-          <h3><span class="num" aria-hidden="true">1</span>Make the llms.txt files</h3>
+          <h3><span class="num" aria-hidden="true">A</span>llms.txt files, for your docs site</h3>
           <p>llmify reads the built package: the types, the JSDoc comments and the default values. It writes one Markdown page per component, directive, pipe and service.</p>
           <ul class="checks">
             <li><code>llms.txt</code> is the index.</li>
@@ -404,8 +425,8 @@ A button for the main actions of a screen.
       </div>
       <div class="two step" id="step-2">
         <div>
-          <h3><span class="num" aria-hidden="true">2</span>From llms.txt to a skill</h3>
-          <p>The same pages become the reference files of one <a href="https://agentskills.io" target="_blank" rel="noopener">agent skill</a>. <code>SKILL.md</code> tells the agent when to use the library and lists each item.</p>
+          <h3><span class="num" aria-hidden="true">B</span>A skill, for your own team</h3>
+          <p>One <a href="https://agentskills.io" target="_blank" rel="noopener">agent skill</a>, with the same pages as its reference files. You do not need to run A first. <code>SKILL.md</code> tells the agent when to use the library and lists each item.</p>
           <p>Add your own rules, for example for themes and forms, with <code>--instructions</code>. llmify puts them into <code>SKILL.md</code>, before the list. The item pages do not change. Without the option, that part is not there.</p>
           <p>The agent reads <code>SKILL.md</code> every time that it uses the skill, so keep the rules short.</p>
           <p>For one project or team, this step is enough: write the skill into <code>.claude/skills</code> or <code>.agents/skills</code>.</p>
@@ -420,7 +441,7 @@ A button for the main actions of a screen.
 <pre tabindex="0" id="out-skill"><code>skills/acme-ui/
 ├── SKILL.md              <span class="c">when to use it, the rules, the list</span>
 └── references/
-    ├── acme-button.md    <span class="c">the pages of step 1</span>
+    ├── acme-button.md    <span class="c">the same pages as in A</span>
     └── acme-card.md</code></pre>
           </div><div class="code ed" id="instr">
             <div class="code-head">
@@ -455,10 +476,10 @@ A button for the main actions of a screen.
       </div>
       <div class="two step" id="step-3">
         <div>
-          <h3><span class="num" aria-hidden="true">3</span>From the skill to a plugin</h3>
+          <h3><span class="num" aria-hidden="true">C</span>A plugin, for all users of your library</h3>
           <p>A plugin is the skill with the files that Claude Code, Codex and Mistral Vibe need to install it. All three read the same skill.</p>
           <p>Need only some agents? Give <code>--agents claude,vibe</code>, and llmify writes only their folders.</p>
-          <p>This command also makes the skill. To ship a plugin, you do not need to run steps 1 and 2 first.</p>
+          <p>This one command also makes the skill of B. You do not need to run A or B first.</p>
         </div>
         <div>
           <div class="code">
@@ -472,14 +493,14 @@ A button for the main actions of a screen.
 ├── plugin.json           <span class="c">portable: Codex, Vibe, new agents</span>
 ├── .codex-plugin/        <span class="c">for older Codex</span>
 ├── .agents/plugins/      <span class="c">for Codex</span>
-├── skills/acme-ui/       <span class="c">the skill of step 2, always</span>
+├── skills/acme-ui/       <span class="c">the skill of B, always</span>
 └── README.md             <span class="c">the install commands for your users</span></code></pre>
           </div>
         </div>
       </div>
       <div class="two step" id="step-4">
         <div>
-          <h3><span class="num" aria-hidden="true">4</span>Deploy it with the library</h3>
+          <h3><span class="num" aria-hidden="true">C</span>Then publish C with the library</h3>
           <p>The plugin is in the built package, so it goes to npm with the library. You need no extra repository, and the plugin always has the version of the library.</p>
           <p>If your <code>package.json</code> has a <code>files</code> list, add <code>plugin</code> to it.</p>
         </div>
