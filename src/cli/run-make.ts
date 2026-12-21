@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { readLibrary, type Library } from '../library/read-library.js';
 import { makeLlmsFiles } from '../llms/make-llms-files.js';
 import { writeFiles, type FileMap } from '../output/write-files.js';
-import { makePluginFiles } from '../plugin/make-plugin-files.js';
+import { makePluginFiles, readAgents } from '../plugin/make-plugin-files.js';
 import { makeSkillFiles } from '../skill/make-skill-files.js';
 import { formatCost, measureSkill } from '../skill/measure-skill.js';
 import type { CliOptions } from './read-cli-options.js';
@@ -27,7 +27,7 @@ function makeFiles(command: MakeCommand, library: Library, options: CliOptions):
   const instructions = options.instructions ? readFileSync(options.instructions, 'utf8') : undefined;
   if (command === 'llms') return makeLlmsFiles(library, { baseUrl: options['base-url'], instructions });
   if (command === 'skill') return makeSkillFiles(library, { name: options.name, instructions });
-  return makePluginFiles(library, { name: options.name, instructions, repo: options.repo, version: options['plugin-version'] });
+  return makePluginFiles(library, { name: options.name, instructions, repo: options.repo, version: options['plugin-version'], agents: readAgents(options.agents) });
 }
 
 function countKinds(library: Library): string {

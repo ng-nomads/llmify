@@ -2,7 +2,7 @@
  * Writes the made files into a folder. The list `.llmify.json` names the files of the last run, so that
  * the next run removes old files of llmify and never replaces or removes a file that llmify did not make.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 
 /** File path in the output folder -> text. */
@@ -23,7 +23,17 @@ export function writeFiles(outDir: string, files: FileMap, command: string): voi
 function removeOldFiles(outDir: string, lists: Record<string, string[]>, command: string, files: FileMap): void {
   const others = new Set(Object.entries(lists).filter(([key]) => key !== command).flatMap(([, names]) => names));
   for (const file of lists[command] ?? []) {
-    if (!files.has(file) && !others.has(file) && isInside(outDir, file)) rmSync(join(outDir, file), { force: true });
+    if (!files.has(file) && !others.has(file) && isInside(outDir, file)) removeFile(outDir, file);
+  }
+}
+
+/** Removes a file, then each folder above it that is now empty, for example `.codex-plugin/`. The output folder stays. */
+function removeFile(outDir: string, file: string): void {
+  rmSync(join(outDir, file), { force: true });
+  for (let folder = dirname(file); folder !== '.' && isInside(outDir, folder); folder = dirname(folder)) {
+    const path = join(outDir, folder);
+    if (!existsSync(path) || readdirSync(path).length > 0) return;
+    rmdirSync(path);
   }
 }
 

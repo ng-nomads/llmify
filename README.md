@@ -1,6 +1,6 @@
 # @ng-nomads/llmify
 
-Make AI-ready docs from any Angular library: `llms.txt` files, an agent skill, and a plugin for Claude Code and Codex.
+Make AI-ready docs from any Angular library: `llms.txt` files, an agent skill, and a plugin for Claude Code, Codex and Mistral Vibe.
 
 An AI assistant that does not know your library guesses selectors, input names and import paths. llmify reads the **built package** and writes what the assistant needs to know. You write nothing by hand.
 
@@ -10,6 +10,41 @@ An AI assistant that does not know your library guesses selectors, input names a
 | `llmify skill` | One [agent skill](https://agentskills.io) with a reference file per item | A project or a team |
 | `llmify plugin` | The skill with the manifests, to ship in your npm package | All users of your library |
 | `llmify check` | The problems of an `llms.txt` folder or a live site | CI |
+
+## Who does what: three short stories
+
+**1. The library owner.** Mr Bharath builds the Angular library `@acme/ui`. He adds one line to his release script:
+
+```sh
+npx @ng-nomads/llmify plugin --dist dist/ui --out dist/ui/plugin --instructions docs/ai-rules.md
+cd dist/ui && npm publish
+```
+
+Now every copy of `@acme/ui` carries a plugin in `node_modules/@acme/ui/plugin`. He writes no docs by hand. His rules file, for example "one filled button per screen", travels with it.
+
+**2. The app team, when the library ships the plugin.** Bharathi builds an app with `@acme/ui`. She runs `npm install` as always, then turns the plugin on one time:
+
+```sh
+claude plugin marketplace add ./node_modules/@acme/ui/plugin
+claude plugin install acme-ui@acme-ui
+```
+
+When she asks her agent for "a form with a save button", it reads the skill and uses `<acme-button>` with the real inputs. It does not invent `<acme-btn color="primary">`. After each update of `@acme/ui`, she gets the new skill with the package.
+
+**3. The app team, when the library ships nothing.** Bharathi also uses `@other/charts`. Its team never heard of llmify. She only needs the package name. In her app:
+
+```sh
+npx @ng-nomads/llmify skill --package @other/charts --out .claude/skills    # Claude Code
+npx @ng-nomads/llmify skill --package @other/charts --out .agents/skills    # Codex, Vibe and others
+```
+
+llmify reads the package from `node_modules` and writes the skill into her project. She commits it, so the whole team gets it. She runs the command again after each update of `@other/charts`.
+
+| You are | You have | Run | Your agent gets |
+| --- | --- | --- | --- |
+| Library owner | The source of the library | `llmify plugin --dist dist/ui --out dist/ui/plugin` | (you ship it) |
+| App team | A library that ships a plugin | `claude plugin marketplace add ./node_modules/<package>/plugin` | The skill of the library team, with their rules |
+| App team | Only the package name | `llmify skill --package <package> --out .claude/skills` | The same skill, without the rules of the library team |
 
 ## Get started
 
@@ -66,7 +101,7 @@ To use the skill in a project, write it into the folder that your agent reads:
 
 ```sh
 npx @ng-nomads/llmify skill --package @acme/ui --out .claude/skills    # Claude Code
-npx @ng-nomads/llmify skill --package @acme/ui --out .agents/skills    # Codex and others
+npx @ng-nomads/llmify skill --package @acme/ui --out .agents/skills    # Codex, Vibe and others
 ```
 
 See [One skill per library](#one-skill-per-library-the-context-stays-small) for the reason.
@@ -76,11 +111,31 @@ See [One skill per library](#one-skill-per-library-the-context-stays-small) for 
 ```text
 plugin/
 ├── .claude-plugin/          plugin.json and marketplace.json for Claude Code
-├── .codex-plugin/           plugin.json for Codex
+├── plugin.json              the portable manifest (Agent Plugins 1.0): Codex, Mistral Vibe and new agents
+├── .codex-plugin/           plugin.json for Codex versions before the portable manifest
 ├── .agents/plugins/         marketplace.json for Codex
-├── skills/acme-ui/          the skill, the same for both
+├── skills/acme-ui/          the skill, the same for all agents
 └── README.md                how to install it
 ```
+
+#### Choose the agents
+
+By default the plugin works in all three agents. Give `--agents` to write only the folders of some agents:
+
+```sh
+npx @ng-nomads/llmify plugin --dist dist/ui --out dist/ui/plugin --agents claude          # .claude-plugin only
+npx @ng-nomads/llmify plugin --dist dist/ui --out dist/ui/plugin --agents claude,vibe     # .claude-plugin and plugin.json
+```
+
+Ready for new agents: the skill follows the [Agent Skills](https://agentskills.io/specification) standard, and `plugin.json` follows [Agent Plugins](https://agent-plugins.org). An agent that reads these standards can use the plugin without a change to llmify.
+
+| Agent | Folders and files |
+| --- | --- |
+| `claude` | `.claude-plugin/` |
+| `codex` | `plugin.json`, `.codex-plugin/`, `.agents/plugins/` |
+| `vibe` | `plugin.json` |
+
+`skills/` and `README.md` are always there. The README shows only the install commands of the chosen agents. A next run with fewer agents removes the folders of the others.
 
 #### In your npm package (recommended)
 
@@ -99,6 +154,9 @@ claude plugin install acme-ui@acme-ui
 
 codex plugin marketplace add ./node_modules/@acme/ui/plugin
 codex plugin add acme-ui@acme-ui
+
+# Mistral Vibe 3: no install command, copy the folder
+mkdir -p .vibe/plugins && cp -R ./node_modules/@acme/ui/plugin .vibe/plugins/acme-ui
 ```
 
 Use the folder name `plugin`: the generated README names it. If the package has a `files` list, add `plugin` to it.
@@ -176,7 +234,45 @@ The API does not say everything. Write the rest in a Markdown file: how to set u
 npx @ng-nomads/llmify skill --dist dist/ui --instructions docs/ai-instructions.md
 ```
 
-The text goes into `SKILL.md` or `llms.txt`, before the list of items.
+The text goes into `SKILL.md` (and into `llms.txt` and `llms-full.txt`), before the list of items. The item pages do not change. llmify moves the headings of your file down one or two levels, because H1 and H2 belong to the generated file.
+
+For example, `docs/ai-instructions.md`:
+
+```md
+# Rules for @acme/ui
+
+- Use one filled `acme-button` per screen, for the main action.
+- Put every form field in an `acme-card`. Do not nest cards.
+```
+
+This is the part of `SKILL.md` that changes. Without `--instructions`:
+
+```md
+These files describe version 1.2.0. …
+
+## Components
+
+- acme-button: A button for the main actions of a screen.
+```
+
+With `--instructions docs/ai-instructions.md`:
+
+```md
+These files describe version 1.2.0. …
+
+## Instructions of the library team
+
+### Rules for @acme/ui
+
+- Use one filled `acme-button` per screen, for the main action.
+- Put every form field in an `acme-card`. Do not nest cards.
+
+## Components
+
+- acme-button: A button for the main actions of a screen.
+```
+
+The agent reads `SKILL.md` every time it uses the skill, so keep the rules short: every line costs context. llmify prints the size of `SKILL.md` after each run.
 
 ## Where the content comes from
 
@@ -222,6 +318,7 @@ llmify keeps a list of its files in `.llmify.json`. The next run removes pages o
 | `--name <name>` | `skill`, `plugin`: the name. Default: `@acme/ui` gives `acme-ui`. |
 | `--repo <owner/repo>` | `plugin`: a GitHub repository for the install commands in the README. Default: `node_modules`. |
 | `--plugin-version <v>` | `plugin`: the version. Default: the version of the library. |
+| `--agents <list>` | `plugin`: `claude`, `codex`, `vibe`, with commas. Default: all. See [Choose the agents](#choose-the-agents). |
 
 ## License
 

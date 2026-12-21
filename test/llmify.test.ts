@@ -13,7 +13,7 @@ import { makeSlugs, toKebabCase } from '../src/library/make-slugs.js';
 import { readLibrary, type Library } from '../src/library/read-library.js';
 import { lowerHeadings, makeLlmsFiles } from '../src/llms/make-llms-files.js';
 import { writeFiles } from '../src/output/write-files.js';
-import { makePluginFiles } from '../src/plugin/make-plugin-files.js';
+import { makePluginFiles, readAgents } from '../src/plugin/make-plugin-files.js';
 import { makeSkillFiles, writeDescription } from '../src/skill/make-skill-files.js';
 import { measureSkill } from '../src/skill/measure-skill.js';
 
@@ -171,21 +171,43 @@ describe('skill and plugin', () => {
     expect(() => makeSkillFiles(library, { name })).toThrow(/not a valid skill name/);
   });
 
-  test('the plugin has a manifest and a marketplace for Claude Code and for Codex', () => {
+  test('the plugin has manifests for Claude Code, Codex and Vibe', () => {
     const files = makePluginFiles(library, { repo: 'acme/ui-plugin', version: '9.0.0' });
     const read = (file: string) => JSON.parse(files.get(file) as string);
     expect(read('.claude-plugin/plugin.json')).toMatchObject({ name: 'acme-ui', version: '9.0.0' });
     expect(read('.codex-plugin/plugin.json')).toMatchObject({ name: 'acme-ui', skills: './skills/' });
+    expect(read('plugin.json')).toMatchObject({ $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', name: 'acme-ui', version: '9.0.0' });
+    expect(files.get('README.md')).toContain('git clone https://github.com/acme/ui-plugin .vibe/plugins/acme-ui');
     expect(read('.claude-plugin/marketplace.json').plugins[0]).toMatchObject({ name: 'acme-ui', source: './' });
     expect(read('.agents/plugins/marketplace.json').plugins[0].policy.installation).toBe('AVAILABLE');
     expect(files.has('skills/acme-ui/SKILL.md')).toBe(true);
     expect(files.get('README.md')).toContain('claude plugin marketplace add acme/ui-plugin');
     expect(makePluginFiles(library).get('README.md')).toContain('claude plugin marketplace add ./node_modules/@acme/ui/plugin');
+    expect(makePluginFiles(library).get('README.md')).toContain('cp -R ./node_modules/@acme/ui/plugin .vibe/plugins/acme-ui');
     expect(() => makePluginFiles(library, { name: 'claude-acme' })).toThrow(/reserved/);
+  });
+
+  test('only the chosen agents get a manifest', () => {
+    const files = makePluginFiles(library, { agents: ['claude', 'vibe'] });
+    expect([...files.keys()].filter((file) => !file.startsWith('skills/')).sort()).toEqual(['.claude-plugin/marketplace.json', '.claude-plugin/plugin.json', 'README.md', 'plugin.json']);
+    expect(files.get('README.md')).toContain('## Mistral Vibe');
+    expect(files.get('README.md')).not.toContain('## Codex');
+    expect([...makePluginFiles(library, { agents: ['codex'] }).keys()]).toEqual(expect.arrayContaining(['plugin.json', '.codex-plugin/plugin.json', '.agents/plugins/marketplace.json']));
+    expect([...makePluginFiles(library, { agents: ['codex'] }).keys()]).not.toContain('.claude-plugin/plugin.json');
+    expect(readAgents(['codex, Vibe'])).toEqual(['codex', 'vibe']);
+    expect(() => readAgents(['cursor'])).toThrow('Unknown agent "cursor"');
   });
 });
 
 describe('output', () => {
+  test('the next run removes the folders that become empty', () => {
+    writeFiles(folder, new Map([['.codex-plugin/plugin.json', '1'], ['a/b/c.md', '1'], ['a/keep.md', '1']]), 'plugin');
+    writeFiles(folder, new Map([['a/keep.md', '2']]), 'plugin');
+    expect(existsSync(join(folder, '.codex-plugin'))).toBe(false);
+    expect(existsSync(join(folder, 'a/b'))).toBe(false);
+    expect(existsSync(join(folder, 'a/keep.md'))).toBe(true);
+  });
+
   test('the next run removes its old files only', () => {
     writeFiles(folder, new Map([['a.md', '1'], ['b.md', '1']]), 'llms');
     writeFileSync(join(folder, 'mine.md'), 'mine');

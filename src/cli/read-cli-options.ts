@@ -18,6 +18,7 @@ const CLI_FLAGS = {
   'base-url': { type: 'string' },
   repo: { type: 'string' },
   'plugin-version': { type: 'string' },
+  agents: { type: 'string', multiple: true },
   help: { type: 'boolean', short: 'h' },
   version: { type: 'boolean', short: 'v' },
 } as const;
@@ -47,7 +48,7 @@ Usage:
   llmify skill  (--package <name> | --dist <dir>) [--out skills] [--name <skill>]
       Write one agent skill for the library. For a project: --out .claude/skills or --out .agents/skills.
   llmify plugin (--package <name> | --dist <dir>) [--out plugin] [--repo <owner/repo>]
-      Write a plugin with the skill, for Claude Code and Codex. To ship it in the npm package: --out <dist>/plugin.
+      Write a plugin with the skill, for Claude Code, Codex and Mistral Vibe. To ship it in the npm package: --out <dist>/plugin.
   llmify check  [<folder> | <url>]
       Check an llms.txt folder (default: llms) or a page of a live site.
 
@@ -63,5 +64,6 @@ Options:
   --instructions <file>    Markdown of the library team: rules for themes, forms, and so on.
   --name <name>            Name of the skill and the plugin (default: @acme/ui -> acme-ui).
   --plugin-version <v>     Version of the plugin (default: the version of the library).
+  --agents <list>          Agents of the plugin: claude, codex, vibe (default: all). Example: --agents claude,vibe
   -h, --help               Show this help.
   -v, --version            Show the version.`;

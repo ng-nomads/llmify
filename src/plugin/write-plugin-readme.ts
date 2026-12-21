@@ -1,26 +1,20 @@
-/** The README of the plugin: how to install it from the npm package, or from a GitHub repository. */
+/** The README of the plugin: how to install it from the npm package, or from a GitHub repository, in each chosen agent. */
 import type { Library } from '../library/read-library.js';
+import type { Agent } from './make-plugin-files.js';
 
-export function writePluginReadme(library: Library, name: string, repo?: string): string {
+export interface ReadmeOptions {
+  repo?: string;
+  agents: readonly Agent[];
+}
+
+export function writePluginReadme(library: Library, name: string, { repo, agents }: ReadmeOptions): string {
   const source = repo ?? `./node_modules/${library.name}/plugin`;
+  const sections = agents.map((agent) => SECTIONS[agent](name, source, library.name, repo));
   return `# ${name}
 
 An agent skill for the Angular library \`${library.name}\` ${library.version}. Your coding agent gets the correct imports, inputs, outputs and examples of ${library.items.length} items.
 ${repo ? '' : `\nInstall \`${library.name}\` first, then run these commands in the folder of your app.\n`}
-## Claude Code
-
-\`\`\`sh
-claude plugin marketplace add ${source}
-claude plugin install ${name}@${name}
-\`\`\`
-
-## Codex
-
-\`\`\`sh
-codex plugin marketplace add ${source}
-codex plugin add ${name}@${name}
-\`\`\`
-
+${sections.join('\n')}
 ## Other agents
 
 Copy \`skills/${name}\` into the skills folder of your agent, for example \`.agents/skills/\`.
@@ -30,3 +24,32 @@ Copy \`skills/${name}\` into the skills folder of your agent, for example \`.age
 Made by [llmify](https://github.com/ng-nomads/llmify). Do not change the files by hand: run \`llmify plugin\` again.
 `;
 }
+
+type Section = (name: string, source: string, packageName: string, repo?: string) => string;
+
+const SECTIONS: Record<Agent, Section> = {
+  claude: (name, source) => `## Claude Code
+
+\`\`\`sh
+claude plugin marketplace add ${source}
+claude plugin install ${name}@${name}
+\`\`\`
+`,
+  codex: (name, source) => `## Codex
+
+\`\`\`sh
+codex plugin marketplace add ${source}
+codex plugin add ${name}@${name}
+\`\`\`
+`,
+  vibe: (name, source, packageName, repo) => `## Mistral Vibe
+
+Vibe 3 has no install command: copy the plugin into \`.vibe/plugins/\` of your app (or \`~/.vibe/plugins/\` for all projects), then run \`/reload-plugins\` in Vibe.
+
+\`\`\`sh
+${repo ? `git clone https://github.com/${repo} .vibe/plugins/${name}` : `mkdir -p .vibe/plugins && cp -R ${source} .vibe/plugins/${name}`}
+\`\`\`
+
+${repo ? 'Run `git pull` in that folder' : 'Copy it again'} after each update of \`${packageName}\`.
+`,
+};
