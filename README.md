@@ -43,7 +43,7 @@ llmify reads the package from `node_modules` and writes the skill into the proje
 | You are | You have | Run | Your agent gets |
 | --- | --- | --- | --- |
 | Library owner | The source of the library | `llmify plugin --dist dist/ui --out dist/ui/plugin` | (you ship it) |
-| App team | A library that ships a plugin | `claude plugin marketplace add ./node_modules/<package>/plugin` | The skill of the library team, with their rules |
+| App team | A library that ships a plugin, in the package or on its own | `claude plugin marketplace add ./node_modules/<package>/plugin` (see [three ways](#for-app-teams-three-ways-to-get-the-skill)) | The skill of the library team, with their rules |
 | App team | Only the package name | `llmify skill --package <package> --out .claude/skills` | The same skill, without the rules of the library team |
 
 ## Get started
@@ -170,6 +170,54 @@ npx @ng-nomads/llmify plugin --dist dist/ui --repo acme/ui-plugin
 ```
 
 Push the content of `plugin/` to that repository. The users then run `claude plugin marketplace add acme/ui-plugin`.
+
+#### In its own npm package
+
+Some teams keep AI files out of the library, so that its normal users do not download them. Then ship the plugin in a second package, for example `@acme/ui-ai`. `--plugin-package` puts its name into the install commands of the README:
+
+```sh
+npx @ng-nomads/llmify plugin --dist dist/ui --out dist/ui-ai/plugin --plugin-package @acme/ui-ai
+```
+
+Add a `package.json` to `dist/ui-ai` with `"name": "@acme/ui-ai"`, the version of the library and `"files": ["plugin"]`, then run `npm publish` in that folder. App teams install it as a dev dependency: `npm install --save-dev @acme/ui-ai`.
+
+## For app teams: three ways to get the skill
+
+You use `@acme/ui` and want your AI agent to use it correctly. Check what the library team published, then follow the first option that fits.
+
+**1. The plugin is inside the library.** Look for `node_modules/@acme/ui/plugin`. If it is there, turn it on:
+
+```sh
+claude plugin marketplace add ./node_modules/@acme/ui/plugin
+claude plugin install acme-ui@acme-ui
+```
+
+For Codex and Mistral Vibe, see the README in that folder.
+
+**2. The library team published it on its own.** Their docs tell you where. Use the one they have:
+
+| They published | You do |
+| --- | --- |
+| A plugin package, for example `@acme/ui-ai` | `npm install --save-dev @acme/ui-ai`, then the commands of option 1 with `./node_modules/@acme/ui-ai/plugin` |
+| A plugin on GitHub, for example `acme/ui-plugin` | `claude plugin marketplace add acme/ui-plugin`, then `claude plugin install acme-ui@acme-ui` |
+| A skill folder | Copy it into `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex, Vibe) of your app |
+| An `llms.txt` file on their docs site | Add one line to `CLAUDE.md` or `AGENTS.md`: "For @acme/ui, read https://ui.acme.dev/llms.txt first." |
+
+**3. They published nothing: make the skill yourself.** You need only the package name:
+
+```sh
+npx @ng-nomads/llmify skill --package @acme/ui --out .claude/skills    # Claude Code
+npx @ng-nomads/llmify skill --package @acme/ui --out .agents/skills    # Codex, Vibe and others
+```
+
+Know what you get. llmify reads the built package, so:
+
+- **Always right:** component names, selectors, imports, inputs, outputs, types and most defaults.
+- **Only if the build kept them:** the descriptions. Some builds remove the code comments.
+- **Often missing:** written examples. Stories and demo apps are not in the package. llmify then writes a simple example from the API and marks it "Made from the API".
+- **Never there:** the rules of the library team, for example "one main button per screen".
+
+So option 3 is good, but options 1 and 2 are better: there the library team adds its examples and rules. Commit the skill and run the command again after each update of `@acme/ui`.
 
 ## Leave out components
 
@@ -319,6 +367,7 @@ llmify keeps a list of its files in `.llmify.json`. The next run removes pages o
 | `--repo <owner/repo>` | `plugin`: a GitHub repository for the install commands in the README. Default: `node_modules`. |
 | `--plugin-version <v>` | `plugin`: the version. Default: the version of the library. |
 | `--agents <list>` | `plugin`: `claude`, `codex`, `vibe`, with commas. Default: all. See [Choose the agents](#choose-the-agents). |
+| `--plugin-package <name>` | `plugin`: the npm package that ships the plugin, when it is not the library. See [In its own npm package](#in-its-own-npm-package). |
 
 ## License
 

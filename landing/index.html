@@ -200,6 +200,12 @@ h3 { font-size: 18px; line-height: 1.4; font-weight: 500; margin: 0 0 6px; }
 .stories strong { font-weight: 600; font-size: 18px; color: var(--ink); }
 .stories p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
 .stories pre code { white-space: pre; font-size: 13px; }
+.stories .mini { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.stories .mini li { margin: 4px 0; padding: 0; border: 0; background: none; display: list-item; }
+.stories .mini code { white-space: normal; overflow-wrap: anywhere; }
+.agent-cmds { margin-top: 48px; }
+.agent-cmds h3 { font-size: 20px; margin: 0 0 12px; }
+.agent-cmds p { color: var(--ink-2); margin: 0 0 12px; }
 .stories pre { margin: auto 0 0; padding: 12px; border-radius: 8px; background: var(--surface-2); font-size: 13px; line-height: 1.6; overflow-x: auto; white-space: pre; }
 .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px; margin: 0; padding: 0; list-style: none; }
 .flow li { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
@@ -333,7 +339,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
         <li><a href="#step-1"><strong>llms.txt</strong><span>One page per component, and an index.</span></a></li>
         <li><a href="#step-2"><strong>Skill</strong><span>The pages, with rules for the agent.</span></a></li>
         <li><a href="#step-3"><strong>Plugin</strong><span>The skill, ready to install. It ships in your npm package.</span></a></li>
-        <li><a href="#users"><strong>Your users</strong><span>Two commands in Claude Code or Codex, or one copy in Vibe.</span></a></li>
+        <li><a href="#users"><strong>Your users</strong><span>Turn on the plugin, or make the skill from the package name.</span></a></li>
       </ol>
     </div>
   </section>
@@ -516,39 +522,72 @@ npm publish</code></pre>
   </section>
 
   <section id="users" aria-labelledby="users-title">
-    <div class="wrap two">
-      <div>
-        <h2 id="users-title">For the users of the library</h2>
-        <p class="intro">They have the package already, so they install the plugin from <code>node_modules</code>.</p>
-        <p class="intro">Then they ask for a screen as usual. The agent finds the skill, opens the page of each component that it needs, and writes the correct import and inputs.</p>
-        <p class="intro">Does the library ship no plugin? The last tab makes the skill from the package name only.</p>
-      </div>
-      <div>
+    <div class="wrap">
+      <h2 id="users-title">For the users of the library</h2>
+      <p class="intro">You use <code>@acme/ui</code> and want your AI agent to use it correctly. Check what the library team published, then follow the first option that fits.</p>
+      <ol class="stories options">
+        <li>
+          <span class="who">Option 1</span>
+          <strong>The plugin is inside the library</strong>
+          <p>Look for <code>node_modules/@acme/ui/plugin</code>. If it is there, turn it on. Each update of the library brings the new skill.</p>
+<pre tabindex="0"><code>claude plugin marketplace add \
+  ./node_modules/@acme/ui/plugin
+claude plugin install \
+  acme-ui@acme-ui</code></pre>
+        </li>
+        <li>
+          <span class="who">Option 2</span>
+          <strong>The library team published it on its own</strong>
+          <p>Many teams keep AI files out of the library. Their docs tell you where they are:</p>
+          <ul class="mini">
+            <li><b>A plugin package</b>, like <code>@acme/ui-ai</code>: install it, then do option 1 with its folder.</li>
+            <li><b>A plugin on GitHub</b>: <code>claude plugin marketplace add acme/ui-plugin</code>.</li>
+            <li><b>A skill folder</b>: copy it into <code>.claude/skills/</code> or <code>.agents/skills/</code>.</li>
+            <li><b>An llms.txt</b> on their docs site: add "For @acme/ui, read https://ui.acme.dev/llms.txt first" to <code>CLAUDE.md</code> or <code>AGENTS.md</code>.</li>
+          </ul>
+<pre tabindex="0"><code>npm install --save-dev @acme/ui-ai
+claude plugin marketplace add \
+  ./node_modules/@acme/ui-ai/plugin</code></pre>
+        </li>
+        <li>
+          <span class="who">Option 3</span>
+          <strong>Nothing is published: make it yourself</strong>
+          <p>You need only the package name. llmify reads the built package, so:</p>
+          <ul class="mini">
+            <li><b>Always right:</b> names, imports, inputs, outputs and types.</li>
+            <li><b>Only if the build kept them:</b> descriptions.</li>
+            <li><b>Often missing:</b> examples. Stories are not in the package, so llmify makes a simple one from the API.</li>
+            <li><b>Never there:</b> the rules of the library team.</li>
+          </ul>
+<pre tabindex="0"><code>npx @ng-nomads/llmify skill \
+  --package @acme/ui \
+  --out .claude/skills
+# Codex, Vibe: --out .agents/skills</code></pre>
+        </li>
+      </ol>
+      <div class="two agent-cmds">
+        <div>
+          <h3>Options 1 and 2 in each agent</h3>
+          <p>The same plugin works in all three agents. Use the folder of the package that has the plugin: <code>@acme/ui</code> in option 1, <code>@acme/ui-ai</code> in option 2.</p>
+          <p>Then ask for a screen as usual. The agent finds the skill, opens the page of each component that it needs, and writes the correct import and inputs.</p>
+        </div>
         <div class="code ed">
           <div class="code-head">
             <div class="ed-switch" role="tablist" aria-label="Agent">
               <button type="button" role="tab" id="tab-claude" aria-controls="ed-claude" aria-selected="true">Claude Code</button>
               <button type="button" role="tab" id="tab-codex" aria-controls="ed-codex" aria-selected="false" tabindex="-1">Codex</button>
               <button type="button" role="tab" id="tab-vibe" aria-controls="ed-vibe" aria-selected="false" tabindex="-1">Vibe</button>
-              <button type="button" role="tab" id="tab-none" aria-controls="ed-none" aria-selected="false" tabindex="-1">No plugin</button>
             </div>
             <span class="ed-file">Terminal, in the app</span>
             <button class="copy" aria-live="polite" type="button" data-copy="ed-claude" aria-label="Copy the install commands">Copy</button>
           </div>
-<pre tabindex="0" id="ed-claude" role="tabpanel" aria-labelledby="tab-claude"><code>npm install @acme/ui
-claude plugin marketplace add ./node_modules/@acme/ui/plugin
+<pre tabindex="0" id="ed-claude" role="tabpanel" aria-labelledby="tab-claude"><code>claude plugin marketplace add ./node_modules/@acme/ui/plugin
 claude plugin install acme-ui@acme-ui</code></pre>
-<pre tabindex="0" id="ed-codex" role="tabpanel" aria-labelledby="tab-codex" hidden><code>npm install @acme/ui
-codex plugin marketplace add ./node_modules/@acme/ui/plugin
+<pre tabindex="0" id="ed-codex" role="tabpanel" aria-labelledby="tab-codex" hidden><code>codex plugin marketplace add ./node_modules/@acme/ui/plugin
 codex plugin add acme-ui@acme-ui</code></pre>
-<pre tabindex="0" id="ed-vibe" role="tabpanel" aria-labelledby="tab-vibe" hidden><code>npm install @acme/ui
-mkdir -p .vibe/plugins
+<pre tabindex="0" id="ed-vibe" role="tabpanel" aria-labelledby="tab-vibe" hidden><code>mkdir -p .vibe/plugins
 cp -R ./node_modules/@acme/ui/plugin .vibe/plugins/acme-ui
 # then /reload-plugins in Vibe 3</code></pre>
-<pre tabindex="0" id="ed-none" role="tabpanel" aria-labelledby="tab-none" hidden><code>npm install @acme/ui
-npx @ng-nomads/llmify skill --package @acme/ui --out .claude/skills
-# Codex and Vibe read .agents/skills:
-npx @ng-nomads/llmify skill --package @acme/ui --out .agents/skills</code></pre>
         </div>
       </div>
     </div>
