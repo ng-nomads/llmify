@@ -1,6 +1,6 @@
 {
   "name": "@ng-nomads/llmify",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Make llms.txt files, an agent skill and a plugin for Claude Code and Codex from any Angular library.",
   "keywords": [
     "angular",
