@@ -197,6 +197,13 @@ describe('skill and plugin', () => {
     expect(readAgents(['codex, Vibe'])).toEqual(['codex', 'vibe']);
     expect(() => readAgents(['cursor'])).toThrow('Unknown agent "cursor"');
   });
+
+  test('the README names the plugin package when it is not the library', () => {
+    const readme = makePluginFiles(library, { pluginPackage: '@acme/ui-ai' }).get('README.md') as string;
+    expect(readme).toContain('npm install --save-dev @acme/ui-ai');
+    expect(readme).toContain('claude plugin marketplace add ./node_modules/@acme/ui-ai/plugin');
+    expect(readme).toContain('cp -R ./node_modules/@acme/ui-ai/plugin .vibe/plugins/acme-ui');
+  });
 });
 
 describe('output', () => {

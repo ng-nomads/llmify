@@ -19,6 +19,7 @@ const CLI_FLAGS = {
   repo: { type: 'string' },
   'plugin-version': { type: 'string' },
   agents: { type: 'string', multiple: true },
+  'plugin-package': { type: 'string' },
   help: { type: 'boolean', short: 'h' },
   version: { type: 'boolean', short: 'v' },
 } as const;
@@ -65,5 +66,6 @@ Options:
   --name <name>            Name of the skill and the plugin (default: @acme/ui -> acme-ui).
   --plugin-version <v>     Version of the plugin (default: the version of the library).
   --agents <list>          Agents of the plugin: claude, codex, vibe (default: all). Example: --agents claude,vibe
+  --plugin-package <name>  The npm package that ships the plugin, when it is not the library (for example @acme/ui-ai).
   -h, --help               Show this help.
   -v, --version            Show the version.`;

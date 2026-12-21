@@ -23,6 +23,8 @@ export interface PluginOptions extends SkillOptions {
   version?: string;
   /** The agents to write manifests for (default: all). */
   agents?: readonly Agent[];
+  /** The npm package that carries the plugin in its `plugin` folder, when it is not the library, for example `@acme/ui-ai`. */
+  pluginPackage?: string;
 }
 
 interface Manifest { name: string; version: string; description: string; license?: string }
@@ -39,7 +41,7 @@ export function makePluginFiles(library: Library, options: PluginOptions = {}): 
   const manifest: Manifest = { name, version: options.version ?? library.version, description: `Skill for the Angular library ${library.name}.`, ...(library.license && { license: library.license }) };
   const files: FileMap = new Map();
   for (const agent of AGENTS) if (agents.includes(agent)) for (const [file, text] of MANIFESTS[agent](manifest, readOwner(library))) files.set(file, text);
-  files.set('README.md', writePluginReadme(library, name, { repo: options.repo, agents }));
+  files.set('README.md', writePluginReadme(library, name, { repo: options.repo, agents, pluginPackage: options.pluginPackage }));
   for (const [file, text] of makeSkillFiles(library, { ...options, name })) files.set(`skills/${file}`, text);
   return files;
 }
