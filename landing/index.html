@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>llmify – llms.txt, skills and plugins for any Angular library</title>
-<meta name="description" content="llmify turns a built Angular library into llms.txt files, an agent skill and a plugin for Claude Code and Codex. Your users' AI agents then use the real API.">
+<meta name="description" content="llmify turns a built Angular library into llms.txt files, an agent skill and a plugin for Claude Code, Codex and Mistral Vibe. Your users' AI agents then use the real API.">
 <meta name="robots" content="index,follow">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://llmify.ngnomads.dev/">
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="llmify">
 <meta property="og:url" content="https://llmify.ngnomads.dev/">
 <meta property="og:title" content="llmify – llms.txt, skills and plugins for any Angular library">
-<meta property="og:description" content="llmify turns a built Angular library into llms.txt files, an agent skill and a plugin for Claude Code and Codex. Your users' AI agents then use the real API.">
+<meta property="og:description" content="llmify turns a built Angular library into llms.txt files, an agent skill and a plugin for Claude Code, Codex and Mistral Vibe. Your users' AI agents then use the real API.">
 <meta property="og:image" content="https://llmify.ngnomads.dev/assets/social-card.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -89,16 +89,17 @@ p code, li code, td code { font-size: 0.9em; color: var(--ink); white-space: now
 .top { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 80px; }
 .brand { display: flex; align-items: center; gap: 10px; min-height: 48px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
 .brand:hover { color: var(--ink); }
-/* "by Ngnomads": a subset of Dancing Script (SIL OFL 1.1) with the letters of the byline. */
-@font-face { font-family: 'Byline Script'; src: url('assets/byline.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-.site-name { --mark: 54px; --title: 28px; --by: 18px; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+/* "by Ngnomads": a subset of Sacramento (SIL OFL 1.1), renamed "Ngnomads Byline" as the license asks, with the letters of the byline. */
+@font-face { font-family: 'Byline Script'; src: url('assets/byline.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+.site-name { --mark: 54px; --title: 28px; --by: 22px; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 /* The mark is as high as the title and the byline together. The byline sits in the free space below the title. */
 .site-name .brand { align-items: flex-start; gap: 12px; height: var(--mark); min-height: 0; color: var(--ink); text-decoration: none; font-weight: 700; font-size: var(--title); line-height: calc(var(--mark) * 0.58); letter-spacing: -0.01em; white-space: nowrap; max-width: 100%; }
 .site-name .brand img { width: var(--mark); height: var(--mark); flex: none; }
 .site-name .brand:hover { color: var(--accent); }
-.byline { position: relative; margin: calc(var(--mark) * -0.42) 0 0 calc(var(--mark) + 13px); font: 700 var(--by)/calc(var(--mark) * 0.42) 'Byline Script', cursive; letter-spacing: 0.09em; color: var(--ink); text-decoration: none; white-space: nowrap; }
-.byline:hover { color: var(--accent); }
-@media (max-width: 720px) { .site-name { --mark: 44px; --title: 21px; --by: 15px; } .site-name .brand { gap: 10px; } .byline { margin-left: calc(var(--mark) + 11px); letter-spacing: 0.07em; } }
+.byline { position: relative; display: inline-block; margin: calc(var(--mark) * -0.42) 0 0 calc(var(--mark) + 8px); padding: 1px 12px 5px 11px; border: 1.5px solid #7cc4f5; border-radius: 999px; background: #131921; color: #fff; font: 400 var(--by)/calc(var(--mark) * 0.42 - 4px) 'Byline Script', cursive; -webkit-text-stroke: 0.5px currentColor; letter-spacing: 0.03em; text-decoration: none; white-space: nowrap; transition: border-color 150ms, box-shadow 150ms; }
+/* Like the alexa button: a navy pill with a light blue outline. */
+.byline:hover, .byline:focus-visible { color: #fff; border-color: #a8dcff; box-shadow: 0 0 0 3px rgb(124 196 245 / 0.3); }
+@media (max-width: 720px) { .site-name { --mark: 44px; --title: 21px; --by: 19px; } .site-name .brand { gap: 10px; } .byline { margin-left: calc(var(--mark) + 7px); letter-spacing: 0.02em; } }
 .brand img { height: 32px; width: 32px; }
 .nav { display: flex; align-items: center; gap: 4px; }
 .nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 15px; padding: 12px 12px; border-radius: var(--radius-sm); }
@@ -182,6 +183,13 @@ h3 { font-size: 18px; line-height: 1.4; font-weight: 500; margin: 0 0 6px; }
 .ed-file[hidden], .ed-note[hidden], .code pre[hidden] { display: none; }
 
 /* How it works: a row of 5 boxes with arrows between them. */
+.stories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+.stories li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.stories .who { font-size: 14px; color: var(--ink-3); }
+.stories strong { font-weight: 600; font-size: 18px; color: var(--ink); }
+.stories p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+.stories pre code { white-space: pre; font-size: 13px; }
+.stories pre { margin: auto 0 0; padding: 12px; border-radius: 8px; background: var(--surface-2); font-size: 13px; line-height: 1.6; overflow-x: auto; white-space: pre; }
 .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px; margin: 0; padding: 0; list-style: none; }
 .flow li { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
 .flow li:first-child, .flow li:last-child { border-color: var(--line-2); }
@@ -228,6 +236,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
   .tools { grid-template-columns: minmax(0, 1fr); }
   .tools li:nth-child(2) { border-top: 0; }
   .flow { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .stories { grid-template-columns: minmax(0, 1fr); }
   .flow li + li::before { content: '\2193'; left: 24px; top: -24px; transform: none; }
 }
 @media (max-width: 720px) {
@@ -279,11 +288,11 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
       <img src="assets/llmify-mark.svg" alt="" width="54" height="54">
       <span>llmify</span>
     </a>
-    <a class="byline" href="https://ngnomads.dev/">by Ngnomads</a>
+    <a class="byline" href="https://ngnomads.dev/" target="_blank" rel="noopener">by Ngnomads</a>
   </div>
   <nav class="nav" aria-label="Page">
-    <a class="keep" href="https://www.npmjs.com/package/@ng-nomads/llmify">npm</a>
-    <a class="btn" href="https://github.com/ng-nomads/llmify">
+    <a class="keep" href="https://www.npmjs.com/package/@ng-nomads/llmify" target="_blank" rel="noopener">npm</a>
+    <a class="btn" href="https://github.com/ng-nomads/llmify" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.5 9.5 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
       GitHub
     </a>
@@ -301,7 +310,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
         <button class="copy" aria-live="polite" type="button" data-copy="hero-cmd" aria-label="Copy the llms command">Copy</button>
       </div>
     </div>
-    <p class="hero-links">Version 0.2.0 · Node 20 or later · <a href="https://www.npmjs.com/package/@ng-nomads/llmify">Package on npm</a> · <a href="https://github.com/ng-nomads/llmify">Source on GitHub</a></p>
+    <p class="hero-links">Version 0.3.0 · Node 20 or later · <a href="https://www.npmjs.com/package/@ng-nomads/llmify" target="_blank" rel="noopener">Package on npm</a> · <a href="https://github.com/ng-nomads/llmify" target="_blank" rel="noopener">Source on GitHub</a></p>
   </div>
 
   <section id="flow" aria-labelledby="flow-title">
@@ -313,7 +322,45 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
         <li><a href="#step-1"><strong>llms.txt</strong><span>One page per component, and an index.</span></a></li>
         <li><a href="#step-2"><strong>Skill</strong><span>The pages, with rules for the agent.</span></a></li>
         <li><a href="#step-3"><strong>Plugin</strong><span>The skill, ready to install. It ships in your npm package.</span></a></li>
-        <li><a href="#users"><strong>Your users</strong><span>Two commands in Claude Code or Codex.</span></a></li>
+        <li><a href="#users"><strong>Your users</strong><span>Two commands in Claude Code or Codex, or one copy in Vibe.</span></a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="stories" aria-labelledby="stories-title">
+    <div class="wrap">
+      <h2 id="stories-title">Who does what: three short stories</h2>
+      <p class="intro">One library owner, one app team, two libraries. The agent gets the same kind of skill in each story. Only the person who runs llmify changes.</p>
+      <ol class="stories">
+        <li>
+          <span class="who">The library owner</span>
+          <strong>Mr Bharath ships a plugin</strong>
+          <p>He builds the Angular library <code>@acme/ui</code>. He adds one line to his release script, with a short file of team rules. Every copy of the package now carries the plugin.</p>
+<pre tabindex="0"><code>npx @ng-nomads/llmify plugin \
+  --dist dist/ui \
+  --out dist/ui/plugin \
+  --instructions docs/ai-rules.md
+cd dist/ui && npm publish</code></pre>
+        </li>
+        <li>
+          <span class="who">The app team, the library ships a plugin</span>
+          <strong>Bharathi turns it on</strong>
+          <p>She installs <code>@acme/ui</code> as always and turns the plugin on one time. When she asks for "a form with a save button", the agent writes <code>&lt;acme-button&gt;</code> with the real inputs and follows the rules of Mr Bharath. Each update of the package brings the new skill.</p>
+<pre tabindex="0"><code>npm install @acme/ui
+claude plugin marketplace add \
+  ./node_modules/@acme/ui/plugin
+claude plugin install \
+  acme-ui@acme-ui</code></pre>
+        </li>
+        <li>
+          <span class="who">The app team, the library ships nothing</span>
+          <strong>Bharathi only knows the package name</strong>
+          <p>She also uses <code>@other/charts</code>, whose team never heard of llmify. She runs llmify in her app with the package name. It reads <code>node_modules</code> and writes the skill into her project. She commits it for her team and runs it again after each update.</p>
+<pre tabindex="0"><code>npx @ng-nomads/llmify skill \
+  --package @other/charts \
+  --out .claude/skills
+# Codex, Vibe: --out .agents/skills</code></pre>
+        </li>
       </ol>
     </div>
   </section>
@@ -357,8 +404,9 @@ A button for the main actions of a screen.
       <div class="two step" id="step-2">
         <div>
           <h3><span class="num" aria-hidden="true">2</span>From llms.txt to a skill</h3>
-          <p>The same pages become the reference files of one <a href="https://agentskills.io">agent skill</a>. <code>SKILL.md</code> tells the agent when to use the library and lists each item.</p>
-          <p>Add your own rules, for example for themes and forms, with <code>--instructions</code>.</p>
+          <p>The same pages become the reference files of one <a href="https://agentskills.io" target="_blank" rel="noopener">agent skill</a>. <code>SKILL.md</code> tells the agent when to use the library and lists each item.</p>
+          <p>Add your own rules, for example for themes and forms, with <code>--instructions</code>. llmify puts them into <code>SKILL.md</code>, before the list. The item pages do not change. Without the option, that part is not there.</p>
+          <p>The agent reads <code>SKILL.md</code> every time that it uses the skill, so keep the rules short.</p>
           <p>For one project or team, this step is enough: write the skill into <code>.claude/skills</code> or <code>.agents/skills</code>.</p>
         </div>
         <div>
@@ -373,26 +421,57 @@ A button for the main actions of a screen.
 └── references/
     ├── acme-button.md    <span class="c">the pages of step 1</span>
     └── acme-card.md</code></pre>
+          </div><div class="code ed" id="instr">
+            <div class="code-head">
+              <div class="ed-switch" role="tablist" aria-label="Instructions">
+                <button type="button" role="tab" id="tab-without" aria-controls="skill-without" aria-selected="false" tabindex="-1">Without</button>
+                <button type="button" role="tab" id="tab-with" aria-controls="skill-with" aria-selected="true">With --instructions</button>
+              </div>
+              <span class="ed-file">SKILL.md, the middle part</span>
+            </div>
+<pre tabindex="0" id="skill-without" role="tabpanel" aria-labelledby="tab-without" hidden><code>These files describe version 1.2.0. …
+
+## Components
+
+- acme-button: A button for the main actions of a screen.
+- acme-card: A card that groups content about one subject.</code></pre>
+<pre tabindex="0" id="skill-with" role="tabpanel" aria-labelledby="tab-with"><code>These files describe version 1.2.0. …
+
+## Instructions of the library team      <span class="c">new</span>
+
+### Rules for @acme/ui                   <span class="c">your file, headings moved down</span>
+
+- Use one filled `acme-button` per screen, for the main action.
+- Put every form field in an `acme-card`. Do not nest cards.
+
+## Components
+
+- acme-button: A button for the main actions of a screen.
+- acme-card: A card that groups content about one subject.</code></pre>
+            <p class="ed-note">Your file, <code>docs/ai-instructions.md</code>, starts with <code># Rules for @acme/ui</code>. The same text also goes into <code>llms.txt</code>.</p>
           </div>
         </div>
       </div>
       <div class="two step" id="step-3">
         <div>
           <h3><span class="num" aria-hidden="true">3</span>From the skill to a plugin</h3>
-          <p>A plugin is the skill with the files that Claude Code and Codex need to install it. Both tools read the same skill.</p>
+          <p>A plugin is the skill with the files that Claude Code, Codex and Mistral Vibe need to install it. All three read the same skill.</p>
+          <p>Need only some agents? Give <code>--agents claude,vibe</code>, and llmify writes only their folders.</p>
           <p>This command also makes the skill. To ship a plugin, you do not need to run steps 1 and 2 first.</p>
         </div>
         <div>
           <div class="code">
             <div class="code-head"><span>Terminal</span><button class="copy" aria-live="polite" type="button" data-copy="cmd-plugin" aria-label="Copy: Terminal">Copy</button></div>
-<pre tabindex="0" id="cmd-plugin"><code>npx @ng-nomads/llmify plugin --dist dist/ui --out dist/ui/plugin</code></pre>
+<pre tabindex="0" id="cmd-plugin"><code>npx @ng-nomads/llmify plugin --dist dist/ui --out dist/ui/plugin
+# only some agents: add --agents claude,codex,vibe</code></pre>
           </div><div class="code">
             <div class="code-head"><span>Output</span></div>
 <pre tabindex="0" id="out-plugin"><code>dist/ui/plugin/
 ├── .claude-plugin/       <span class="c">for Claude Code</span>
-├── .codex-plugin/        <span class="c">for Codex</span>
+├── plugin.json           <span class="c">portable: Codex, Vibe, new agents</span>
+├── .codex-plugin/        <span class="c">for older Codex</span>
 ├── .agents/plugins/      <span class="c">for Codex</span>
-├── skills/acme-ui/       <span class="c">the skill of step 2</span>
+├── skills/acme-ui/       <span class="c">the skill of step 2, always</span>
 └── README.md             <span class="c">the install commands for your users</span></code></pre>
           </div>
         </div>
@@ -420,6 +499,7 @@ npm publish</code></pre>
         <h2 id="users-title">For the users of the library</h2>
         <p class="intro">They have the package already, so they install the plugin from <code>node_modules</code>.</p>
         <p class="intro">Then they ask for a screen as usual. The agent finds the skill, opens the page of each component that it needs, and writes the correct import and inputs.</p>
+        <p class="intro">Does the library ship no plugin? The last tab makes the skill from the package name only.</p>
       </div>
       <div>
         <div class="code ed">
@@ -427,6 +507,8 @@ npm publish</code></pre>
             <div class="ed-switch" role="tablist" aria-label="Agent">
               <button type="button" role="tab" id="tab-claude" aria-controls="ed-claude" aria-selected="true">Claude Code</button>
               <button type="button" role="tab" id="tab-codex" aria-controls="ed-codex" aria-selected="false" tabindex="-1">Codex</button>
+              <button type="button" role="tab" id="tab-vibe" aria-controls="ed-vibe" aria-selected="false" tabindex="-1">Vibe</button>
+              <button type="button" role="tab" id="tab-none" aria-controls="ed-none" aria-selected="false" tabindex="-1">No plugin</button>
             </div>
             <span class="ed-file">Terminal, in the app</span>
             <button class="copy" aria-live="polite" type="button" data-copy="ed-claude" aria-label="Copy the install commands">Copy</button>
@@ -437,6 +519,14 @@ claude plugin install acme-ui@acme-ui</code></pre>
 <pre tabindex="0" id="ed-codex" role="tabpanel" aria-labelledby="tab-codex" hidden><code>npm install @acme/ui
 codex plugin marketplace add ./node_modules/@acme/ui/plugin
 codex plugin add acme-ui@acme-ui</code></pre>
+<pre tabindex="0" id="ed-vibe" role="tabpanel" aria-labelledby="tab-vibe" hidden><code>npm install @acme/ui
+mkdir -p .vibe/plugins
+cp -R ./node_modules/@acme/ui/plugin .vibe/plugins/acme-ui
+# then /reload-plugins in Vibe 3</code></pre>
+<pre tabindex="0" id="ed-none" role="tabpanel" aria-labelledby="tab-none" hidden><code>npm install @other/charts
+npx @ng-nomads/llmify skill --package @other/charts --out .claude/skills
+# Codex and Vibe read .agents/skills:
+npx @ng-nomads/llmify skill --package @other/charts --out .agents/skills</code></pre>
         </div>
       </div>
     </div>
@@ -466,10 +556,10 @@ codex plugin add acme-ui@acme-ui</code></pre>
       <ul class="rows">
         <li><span class="name">Leave out components</span><p>Use a class name, a selector, an import path or a kind.<span class="flag"><code>--exclude "*Dialog*,kind:service"</code></span></p></li>
         <li><span class="name">Same component name</span><p>The folder of a page is its import path, so <code>@acme/ui/a</code> and <code>@acme/ui/b</code> can both have a <code>CardComponent</code>.</p></li>
-        <li><span class="name">Examples</span><p>llmify uses your JSDoc examples. With <code>--docs</code> it also reads Storybook, Compodoc and <a href="https://neodocs.ngnomads.dev/">neo-docs</a> data.</p></li>
+        <li><span class="name">Examples</span><p>llmify uses your JSDoc examples. With <code>--docs</code> it also reads Storybook, Compodoc and <a href="https://neodocs.ngnomads.dev/" target="_blank" rel="noopener">neo-docs</a> data.</p></li>
         <li><span class="name">Better pages</span><p>Write JSDoc comments on inputs and outputs. They are the descriptions in the pages.</p></li>
         <li><span class="name">Safe</span><p>llmify reads files. It never runs the code of the library, and it never replaces a file that it did not make.</p></li>
-        <li><span class="name">MCP server</span><p>Do you want live lookups in place of files? Use <a href="https://mcpify.ngnomads.dev/">mcpify</a>. It reads the library in the same way.</p></li>
+        <li><span class="name">MCP server</span><p>Do you want live lookups in place of files? Use <a href="https://mcpify.ngnomads.dev/" target="_blank" rel="noopener">mcpify</a>. It reads the library in the same way.</p></li>
       </ul>
     </div>
   </section>
@@ -482,10 +572,10 @@ codex plugin add acme-ui@acme-ui</code></pre>
       <span>llmify</span>
     </a>
     <nav aria-label="Links">
-      <a href="https://www.npmjs.com/package/@ng-nomads/llmify">Package on npm</a>
-      <a href="https://github.com/ng-nomads/llmify">Source on GitHub</a>
-      <a href="https://github.com/ng-nomads/llmify/issues">Report an issue</a>
-      <a href="https://ngnomads.dev">ng-nomads</a>
+      <a href="https://www.npmjs.com/package/@ng-nomads/llmify" target="_blank" rel="noopener">Package on npm</a>
+      <a href="https://github.com/ng-nomads/llmify" target="_blank" rel="noopener">Source on GitHub</a>
+      <a href="https://github.com/ng-nomads/llmify/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="https://ngnomads.dev" target="_blank" rel="noopener">ng-nomads</a>
       <span>MIT license</span>
     </nav>
   </div>
@@ -494,9 +584,8 @@ codex plugin add acme-ui@acme-ui</code></pre>
 <script>
   // Editor switch: show the config for one editor. The arrow keys move between the tabs.
   (function () {
-    var tabs = Array.prototype.slice.call(document.querySelectorAll('.ed-switch [role="tab"]'));
-    var card = document.querySelector('.code.ed');
-    if (!card) return;
+    document.querySelectorAll('.code.ed').forEach(function (card) {
+    var tabs = Array.prototype.slice.call(card.querySelectorAll('.ed-switch [role="tab"]'));
     var select = function (tab) {
       tabs.forEach(function (t) {
         var on = t === tab;
@@ -506,7 +595,8 @@ codex plugin add acme-ui@acme-ui</code></pre>
       });
       var id = tab.getAttribute('aria-controls');
       card.querySelectorAll('[data-for]').forEach(function (f) { f.hidden = f.dataset.for !== id; });
-      card.querySelector('.copy').dataset.copy = id;
+      var copy = card.querySelector('.copy');
+      if (copy) copy.dataset.copy = id;
     };
     tabs.forEach(function (tab, i) {
       tab.addEventListener('click', function () { select(tab); });
@@ -519,6 +609,7 @@ codex plugin add acme-ui@acme-ui</code></pre>
         else return;
         e.preventDefault(); select(next); next.focus();
       });
+    });
     });
   })();
   // Copy buttons: copy the text of the element named in data-copy, then say "Copied" for 2 s.
