@@ -37,19 +37,23 @@ function writeInstallLine(library: string, carrier: string): string {
 type Section = (name: string, source: string, packageName: string, repo?: string) => string;
 
 const SECTIONS: Record<Agent, Section> = {
-  claude: (name, source) => `## Claude Code
+  claude: (name, source, packageName) => `## Claude Code
 
 \`\`\`sh
 claude plugin marketplace add ${source}
 claude plugin install ${name}@${name}
 \`\`\`
+
+Claude Code keeps a copy of each version. After each update of \`${packageName}\`, run \`claude plugin update ${name}@${name}\` and restart Claude Code.
 `,
-  codex: (name, source) => `## Codex
+  codex: (name, source, packageName) => `## Codex
 
 \`\`\`sh
 codex plugin marketplace add ${source}
 codex plugin add ${name}@${name}
 \`\`\`
+
+After each update of \`${packageName}\`, run the two commands again, so that Codex reads the new version.
 `,
   vibe: (name, source, packageName, repo) => `## Mistral Vibe
 

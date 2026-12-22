@@ -67,5 +67,6 @@ Options:
   --plugin-version <v>     Version of the plugin (default: the version of the library).
   --agents <list>          Agents of the plugin: claude, codex, vibe (default: all). Example: --agents claude,vibe
   --plugin-package <name>  The npm package that ships the plugin, when it is not the library (for example @acme/ui-ai).
+                           Also writes its package.json, with a peer dependency on the library.
   -h, --help               Show this help.
   -v, --version            Show the version.`;

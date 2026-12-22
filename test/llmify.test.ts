@@ -14,6 +14,7 @@ import { readLibrary, type Library } from '../src/library/read-library.js';
 import { lowerHeadings, makeLlmsFiles } from '../src/llms/make-llms-files.js';
 import { writeFiles } from '../src/output/write-files.js';
 import { makePluginFiles, readAgents } from '../src/plugin/make-plugin-files.js';
+import { makePluginPackage, readPeerRange } from '../src/plugin/make-plugin-package.js';
 import { makeSkillFiles, writeDescription } from '../src/skill/make-skill-files.js';
 import { measureSkill } from '../src/skill/measure-skill.js';
 
@@ -203,6 +204,20 @@ describe('skill and plugin', () => {
     expect(readme).toContain('npm install --save-dev @acme/ui-ai');
     expect(readme).toContain('claude plugin marketplace add ./node_modules/@acme/ui-ai/plugin');
     expect(readme).toContain('cp -R ./node_modules/@acme/ui-ai/plugin .vibe/plugins/acme-ui');
+  });
+
+  test('the README tells how to update the plugin after an update of the library', () => {
+    const readme = makePluginFiles(library).get('README.md') as string;
+    expect(readme).toContain('claude plugin update acme-ui@acme-ui');
+  });
+
+  test('the plugin package has a peer dependency on its version of the library', () => {
+    const manifest = JSON.parse(makePluginPackage(library, { name: '@acme/ui-ai' })) as { version: string; files: string[]; peerDependencies: Record<string, string> };
+    expect(manifest.version).toBe(library.version);
+    expect(manifest.files).toEqual(['plugin']);
+    expect(manifest.peerDependencies).toEqual({ [library.name]: readPeerRange(library.version) });
+    expect(readPeerRange('1.2.3')).toBe('1.2.x');
+    expect(readPeerRange('21.0.0-next.4')).toBe('21.0.x');
   });
 });
 

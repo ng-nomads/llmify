@@ -104,7 +104,7 @@ npx @ng-nomads/llmify skill --package @acme/ui --out .claude/skills    # Claude 
 npx @ng-nomads/llmify skill --package @acme/ui --out .agents/skills    # Codex, Vibe and others
 ```
 
-See [One skill per library](#one-skill-per-library-the-context-stays-small) for the reason.
+See [One skill per library](#one-skill-per-library-not-one-per-component) for the reason.
 
 ### `llmify plugin`
 
@@ -173,13 +173,15 @@ Push the content of `plugin/` to that repository. The users then run `claude plu
 
 #### In its own npm package
 
-Some teams keep AI files out of the library, so that its normal users do not download them. Then ship the plugin in a second package, for example `@acme/ui-ai`. `--plugin-package` puts its name into the install commands of the README:
+Some teams keep AI files out of the library, so that its normal users do not download them. Then ship the plugin in a second package, for example `@acme/ui-ai`. `--plugin-package` puts its name into the install commands of the README and writes its `package.json`:
 
 ```sh
 npx @ng-nomads/llmify plugin --dist dist/ui --out dist/ui-ai/plugin --plugin-package @acme/ui-ai
 ```
 
-Add a `package.json` to `dist/ui-ai` with `"name": "@acme/ui-ai"`, the version of the library and `"files": ["plugin"]`, then run `npm publish` in that folder. App teams install it as a dev dependency: `npm install --save-dev @acme/ui-ai`.
+llmify also writes `dist/ui-ai/package.json`. It has the version of the library, `"files": ["plugin"]` and a peer dependency on the library, for example `"@acme/ui": "1.2.x"`. Run `npm publish` in `dist/ui-ai`. App teams install it as a dev dependency: `npm install --save-dev @acme/ui-ai`.
+
+Publish the plugin package with each minor release of the library. When an app has `@acme/ui` 1.2 and `@acme/ui-ai` 1.3, npm stops with a peer dependency error, so the agent never reads the docs of another version.
 
 ## For app teams: three ways to get the skill
 
@@ -219,6 +221,26 @@ Know what you get. llmify reads the built package, so:
 
 So option 3 is good, but options 1 and 2 are better: there the library team adds its examples and rules. Commit the skill and run the command again after each update of `@acme/ui`.
 
+
+## Old and new versions of the library
+
+App teams do not all use the newest version of `@acme/ui`. The skill always comes from the version that the app has, so the agent reads the right docs. The library team keeps no old docs: npm keeps each old version, and the skill is in it.
+
+| How the app gets the skill | Which version the agent reads |
+| --- | --- |
+| The plugin is in the library | The installed version. The plugin is made in the same release as the code. |
+| A plugin package, for example `@acme/ui-ai` | The same version, because of the peer dependency. npm stops when the versions do not match. |
+| The app team makes the skill | The installed version. The skill says which version it describes. Run `llmify skill` again after each update. |
+| [mcpify](https://mcpify.ngnomads.dev/) | The installed version. It reads `node_modules` when it starts. Restart it after each update. |
+
+**After an update of the library, update the plugin.** Claude Code keeps a copy of each plugin version and does not see the new files by itself:
+
+```sh
+claude plugin update acme-ui@acme-ui    # then restart Claude Code
+```
+
+For Codex, run the two install commands again. For Mistral Vibe, copy the folder again. The plugin version is the library version, so `claude plugin update` finds the new one. If you give `--plugin-version`, change it with each release.
+
 ## Leave out components
 
 ```sh
@@ -239,9 +261,46 @@ npx @ng-nomads/llmify llms --dist dist/ui --include "acme-button,acme-card"
 
 `*` stands for any text. Put quotes around a pattern with `*` or `[`. Use a comma for more patterns, or repeat the option. `--exclude` wins over `--include`. A pattern that matches nothing is an error, so you see a typing error or a new name at once.
 
-## One skill per library: the context stays small
+## One skill per library, not one per component
 
-llmify makes **one skill per library, not one per component**. An agent keeps the description of every skill in its context, in every session. 150 components as 150 skills would use that space all the time, and the agent would find it harder to pick the right one. So each component is a reference file inside the skill of the library. The agent opens it only when it needs it.
+### An example
+
+`@acme/ui` is built on Angular Material. It has 196 items, the same size as Angular Material 22. A developer asks the agent:
+
+> Make a login form with an email field, a password field, a "Remember me" checkbox and a sign-in button.
+
+The agent needs four components: the form field, the input, the checkbox and the button.
+
+### How an agent reads skills
+
+1. At the start of a session, the agent reads the name and the description of **every** installed skill. They stay in the context for each message of the session, also when the work has no relation to the skill.
+2. When a task matches a description, the agent opens the `SKILL.md` of that skill.
+3. A skill can link to more files. The agent opens a file only when it needs it.
+
+### Two ways to make skills for `@acme/ui`
+
+| | One skill per component | One skill per library (llmify) |
+| --- | --- | --- |
+| Skills to install | 196 | 1 |
+| Always in the context, in every session | about 8,000 tokens (196 descriptions) | about 160 tokens (1 description) |
+| A session with no UI work, for example a fix in a service | about 8,000 tokens | about 160 tokens |
+| The login form | about 9,600 tokens: 196 descriptions and 4 skills | about 5,600 tokens: 1 description, `SKILL.md` and 4 component pages |
+| The rules of the library, for example "one filled button per screen" | Copied into 196 skills, or lost | Written one time, in `SKILL.md` |
+| Find the right component | The agent picks from 196 similar descriptions: button, icon button, FAB, button toggle | The agent reads one list with all items, side by side |
+| Components that work together, for example form field and input | Each skill knows only its own component | `SKILL.md` shows them in one list |
+| Update to a new release | 196 folders | 1 folder |
+
+The numbers are estimates in tokens. llmify prints the numbers for your library.
+
+The difference grows quickly:
+
+- **More libraries.** An app with 5 libraries keeps about 40,000 tokens of descriptions in every session with one skill per component. With one skill per library it is about 800.
+- **Long sessions.** The descriptions go with each message. Prompt caching makes the repeats cheaper, but they still use the context window, so there is less space for your code.
+- **Long lists.** Some agents limit the length of the list of skills. With hundreds of skills, the agent can shorten or drop descriptions, and then it does not find the skill.
+
+Do you need only some components? Use `--include` or `--exclude`. You still get one skill, with fewer pages.
+
+### Three steps
 
 The content loads in three steps. These are the numbers for Angular Material 22 (196 items), in tokens:
 
@@ -367,7 +426,7 @@ llmify keeps a list of its files in `.llmify.json`. The next run removes pages o
 | `--repo <owner/repo>` | `plugin`: a GitHub repository for the install commands in the README. Default: `node_modules`. |
 | `--plugin-version <v>` | `plugin`: the version. Default: the version of the library. |
 | `--agents <list>` | `plugin`: `claude`, `codex`, `vibe`, with commas. Default: all. See [Choose the agents](#choose-the-agents). |
-| `--plugin-package <name>` | `plugin`: the npm package that ships the plugin, when it is not the library. See [In its own npm package](#in-its-own-npm-package). |
+| `--plugin-package <name>` | `plugin`: the npm package that ships the plugin, when it is not the library. llmify also writes its `package.json`. See [In its own npm package](#in-its-own-npm-package). |
 
 ## License
 

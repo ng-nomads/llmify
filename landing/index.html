@@ -294,6 +294,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
 .cost td { color: var(--ink-2); }
 .cost td:first-child { color: var(--ink); }
 .cost td:last-child, .cost th:last-child { text-align: right; padding-right: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.compare td:not(:first-child), .compare th:not(:first-child) { text-align: right; white-space: normal; }
 </style>
 </head>
 <body>
@@ -597,15 +598,20 @@ cp -R ./node_modules/@acme/ui/plugin .vibe/plugins/acme-ui
     <div class="wrap two">
       <div>
         <h2 id="context-title">One skill per library</h2>
-        <p class="intro">An agent keeps the description of every skill in its context, all the time. So llmify makes one skill for the library, not one per component. A component page loads only when the agent needs it.</p>
-        <p class="after">Estimates for Angular Material 22 with 196 items. One skill per item would keep about 8,000 tokens in every session. llmify prints the numbers for your library.</p>
+        <p class="intro">An agent reads the description of every installed skill at the start of each session, and keeps it in the context for each message. So llmify makes one skill for the library, not one per component. A component page loads only when the agent needs it.</p>
+        <p class="after">Example: <code>@acme/ui</code> is built on Angular Material and has 196 items. The task is "Make a login form with an email field, a password field, a checkbox and a button", so the agent needs 4 components. The numbers are estimates in tokens. llmify prints the numbers for your library.</p>
       </div>
-      <table class="cost">
-        <thead><tr><th scope="col">What loads</th><th scope="col">When</th><th scope="col">Tokens</th></tr></thead>
+      <table class="cost compare">
+        <thead><tr><th scope="col"></th><th scope="col">One skill per component</th><th scope="col">One skill per library</th></tr></thead>
         <tbody>
-          <tr><td>Name and description</td><td>Always</td><td>about 160</td></tr>
-          <tr><td><code>SKILL.md</code></td><td>The agent uses the library</td><td>about 4,100</td></tr>
-          <tr><td>One component page</td><td>The agent needs that component</td><td>about 340</td></tr>
+          <tr><td>Skills to install</td><td>196</td><td>1</td></tr>
+          <tr><td>Always in the context</td><td>about 8,000</td><td>about 160</td></tr>
+          <tr><td>A session with no UI work</td><td>about 8,000</td><td>about 160</td></tr>
+          <tr><td>The login form</td><td>about 9,600</td><td>about 5,600</td></tr>
+          <tr><td>An app with 5 libraries, always</td><td>about 40,000</td><td>about 800</td></tr>
+          <tr><td>Rules of the library</td><td>Copied 196 times</td><td>Written one time</td></tr>
+          <tr><td>Find the right component</td><td>Pick from 196 skills</td><td>One list, side by side</td></tr>
+          <tr><td>Update to a new release</td><td>196 folders</td><td>1 folder</td></tr>
         </tbody>
       </table>
     </div>
@@ -616,6 +622,7 @@ cp -R ./node_modules/@acme/ui/plugin .vibe/plugins/acme-ui
       <h2 id="more-title">Good to know</h2>
       <ul class="rows">
         <li><span class="name">Leave out components</span><p>Use a class name, a selector, an import path or a kind.<span class="flag"><code>--exclude "*Dialog*,kind:service"</code></span></p></li>
+        <li><span class="name">Old versions</span><p>The skill comes from the installed version, so each app gets the docs of its version. After an update, run <code>claude plugin update</code>.<span class="flag"><code>--plugin-package</code> adds a peer dependency</span></p></li>
         <li><span class="name">Same component name</span><p>The folder of a page is its import path, so <code>@acme/ui/a</code> and <code>@acme/ui/b</code> can both have a <code>CardComponent</code>.</p></li>
         <li><span class="name">Examples</span><p>llmify uses your JSDoc examples. With <code>--docs</code> it also reads Storybook, Compodoc and <a href="https://neodocs.ngnomads.dev/" target="_blank" rel="noopener">neo-docs</a> data.</p></li>
         <li><span class="name">Better pages</span><p>Write JSDoc comments on inputs and outputs. They are the descriptions in the pages.</p></li>
