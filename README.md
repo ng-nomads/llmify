@@ -1,6 +1,32 @@
 # @ng-nomads/llmify
 
-Make AI-ready docs from any Angular library: `llms.txt` files, an agent skill, and a plugin for Claude Code, Codex and Mistral Vibe.
+Make AI-ready docs from any Angular library (`llms.txt` files, an agent skill and a plugin for Claude Code, Codex and Mistral Vibe), for library authors and for app teams.
+
+Site: [llmify.ngnomads.dev](https://llmify.ngnomads.dev/)
+
+## Quick start
+
+You need Node 20 or later and a built Angular package (Angular 12 or later).
+
+```sh
+npx @ng-nomads/llmify skill --package @acme/ui --out .claude/skills   # an agent skill for Claude Code
+npx @ng-nomads/llmify llms --dist dist/ui                                # llms.txt files for a library that you build
+npx @ng-nomads/llmify check llms                                         # check the result
+```
+
+You get an agent skill or `llms.txt` files that list the real selectors, inputs, outputs and import paths. You write nothing by hand. For Codex and Vibe, use `--out .agents/skills`.
+
+## Contents
+
+- [Who does what: three short stories](#who-does-what-three-short-stories)
+- [Output structure](#output-structure): `llms`, `skill` and `plugin`
+- [For app teams: three ways to get the skill](#for-app-teams-three-ways-to-get-the-skill)
+- [Old and new versions of the library](#old-and-new-versions-of-the-library)
+- [Leave out components](#leave-out-components)
+- [One skill per library, not one per component](#one-skill-per-library-not-one-per-component)
+- [Add your own instructions](#add-your-own-instructions)
+- [Check](#check)
+- [Options (CLI reference)](#options-cli-reference)
 
 An AI assistant that does not know your library guesses selectors, input names and import paths. llmify reads the **built package** and writes what the assistant needs to know. You write nothing by hand.
 
@@ -45,16 +71,6 @@ llmify reads the package from `node_modules` and writes the skill into the proje
 | Library owner | The source of the library | `llmify plugin --dist dist/ui --out dist/ui/plugin` | (you ship it) |
 | App team | A library that ships a plugin, in the package or on its own | `claude plugin marketplace add ./node_modules/<package>/plugin` (see [three ways](#for-app-teams-three-ways-to-get-the-skill)) | The skill of the library team, with their rules |
 | App team | Only the package name | `llmify skill --package <package> --out .claude/skills` | The same skill, without the rules of the library team |
-
-## Get started
-
-You need Node 20 or later and a built Angular package (Angular 12 or later).
-
-```sh
-npx @ng-nomads/llmify llms --dist dist/ui            # the library that you build
-npx @ng-nomads/llmify llms --package @acme/ui        # a library from node_modules
-npx @ng-nomads/llmify check llms
-```
 
 ## Output structure
 
@@ -409,7 +425,7 @@ An error gives exit code 1. A warning does not.
 
 llmify keeps a list of its files in `.llmify.json`. The next run removes pages of items that are gone. It never replaces or removes a file that it did not make.
 
-## Options
+## Options (CLI reference)
 
 | Option | Meaning |
 | --- | --- |
@@ -422,6 +438,8 @@ llmify keeps a list of its files in `.llmify.json`. The next run removes pages o
 | `-o, --out <dir>` | The output folder. Default: `llms`, `skills` or `plugin`. |
 | `--instructions <file>` | Your own instructions, in Markdown. |
 | `--base-url <url>` | `llms`: the address that the files are served from. |
+| `-h, --help` | Show the help. |
+| `-v, --version` | Show the version. |
 | `--name <name>` | `skill`, `plugin`: the name. Default: `@acme/ui` gives `acme-ui`. |
 | `--repo <owner/repo>` | `plugin`: a GitHub repository for the install commands in the README. Default: `node_modules`. |
 | `--plugin-version <v>` | `plugin`: the version. Default: the version of the library. |
