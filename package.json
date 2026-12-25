@@ -15,7 +15,7 @@
     "documentation",
     "component-library"
   ],
-  "homepage": "https://github.com/ng-nomads/llmify#readme",
+  "homepage": "https://llmify.ngnomads.dev/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ng-nomads/llmify.git"
