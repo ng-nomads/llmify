@@ -253,7 +253,7 @@ Start the prompt with the skill name. The agent then reads the skill before it d
 | --- | --- | --- |
 | Claude Code | `/acme-ui` | `/acme-ui:acme-ui` |
 | Codex | `$acme-ui`, or pick it from `/skills` | `$acme-ui` |
-| Mistral Vibe | `/acme-ui` | `/acme-ui` |
+| Mistral Vibe | `/acme-ui` | `/acme-ui:acme-ui` |
 
 ```text
 /acme-ui migrate the aal-input in profile.component.html to the new input

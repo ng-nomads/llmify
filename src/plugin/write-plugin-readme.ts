@@ -31,7 +31,7 @@ Made by [llmify](https://github.com/ng-nomads/llmify). Do not change the files b
 
 /** How to start the skill by name, and the line that makes the agent use it without the name. */
 function writeUseSection(name: string, packageName: string, agents: readonly Agent[]): string {
-  const commands: Record<Agent, string> = { claude: `Claude Code: \`/${name}:${name}\``, codex: `Codex: \`$${name}\``, vibe: `Mistral Vibe: \`/${name}\`` };
+  const commands: Record<Agent, string> = { claude: `Claude Code: \`/${name}:${name}\``, codex: `Codex: \`$${name}\``, vibe: `Mistral Vibe: \`/${name}:${name}\`` };
   return `## Use the skill
 
 The agent uses the skill when a task names \`${packageName}\` or one of its items. To be sure, start the prompt with its name:

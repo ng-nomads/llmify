@@ -24,14 +24,25 @@ const INSTALL = {
 /** The commands of an app team for one plugin source. `sourceKind`: 'node_modules' or 'github'. */
 export const installBlocks = (agents, source, name, sourceKind) => agents.map((agent) => INSTALL[agent](source, name, sourceKind));
 
+/** The memory file of each agent: Claude Code reads CLAUDE.md, the others read AGENTS.md. */
+function memoryFiles(agents) {
+  const files = [];
+  if (agents.includes('claude')) files.push('CLAUDE.md');
+  if (agents.some((agent) => agent !== 'claude')) files.push('AGENTS.md');
+  return files;
+}
+
+/** Optional: the agent finds the skill in its folder by itself. The line only makes it certain. */
 export function useBlock(answers, name, sourceKind) {
-  const names = { claude: sourceKind === 'skill' ? `/${name}` : `/${name}:${name}`, codex: `$${name}`, vibe: `/${name}` };
-  const onlyClaude = answers.agents.length === 1 && answers.agents[0] === 'claude';
+  const prefixed = sourceKind === 'skill' ? `/${name}` : `/${name}:${name}`;
+  const names = { claude: prefixed, codex: `$${name}`, vibe: prefixed };
+  const files = memoryFiles(answers.agents);
+  const codex = answers.agents.includes('codex') ? ' Recommended for Codex: from version 0.176, it does not show skill descriptions to the model.' : '';
   return {
-    title: 'Make the agent use it in each session',
-    label: onlyClaude ? 'Add to CLAUDE.md' : 'Add to AGENTS.md',
+    title: 'Optional: make it certain',
+    label: `Add to ${files.join(' and ')}`,
     code: `For all UI work with ${answers.pkg}, use the ${name} skill.`,
-    note: `${onlyClaude ? '' : 'Claude Code reads CLAUDE.md: add the line there, or put @AGENTS.md in it. '}To be sure in one prompt, start the prompt with the skill name: ${answers.agents.map((a) => `${AGENTS[a]} ${names[a]}`).join(', ')}.`,
+    note: `Not needed in most cases: the agent finds the skill in its folder and uses it when a task matches it. This line makes the agent use it every time.${codex} For one prompt, start it with the skill name: ${answers.agents.map((a) => `${AGENTS[a]} ${names[a]}`).join(', ')}.`,
   };
 }
 

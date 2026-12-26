@@ -112,7 +112,7 @@ export function appResult(answers) {
     if (answers.agents.includes('claude')) lines.push(`${LLMIFY} skill --package ${answers.pkg} --out .claude/skills`);
     if (answers.agents.some((agent) => agent !== 'claude')) lines.push(`${LLMIFY} skill --package ${answers.pkg} --out .agents/skills`);
     return [{ heading: 'Run these, in this order', blocks: [
-      { title: 'Make the skill in your app', code: lines.join('\n'), note: `llmify reads ${answers.pkg} from node_modules. Commit the skill. Run the command again after each update of ${answers.pkg}.` },
+      { title: 'Make the skill in your app', code: lines.join('\n'), note: `llmify reads ${answers.pkg} from node_modules. Commit the skill. Run the command again after each update of ${answers.pkg}.${answers.agents.includes('vibe') ? ' Mistral Vibe reads project skills only in a folder that you trust.' : ''}` },
       useBlock(answers, name, 'skill'),
     ] }];
   }
