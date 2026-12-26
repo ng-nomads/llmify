@@ -173,7 +173,9 @@ codex plugin marketplace add ./node_modules/@acme/ui/plugin
 codex plugin add acme-ui@acme-ui
 
 # Mistral Vibe 3: no install command, copy the folder
-mkdir -p .vibe/plugins && cp -R ./node_modules/@acme/ui/plugin .vibe/plugins/acme-ui
+rm -rf .vibe/plugins/acme-ui
+mkdir -p .vibe/plugins
+cp -R ./node_modules/@acme/ui/plugin .vibe/plugins/acme-ui
 ```
 
 Use the folder name `plugin`: the generated README names it. If the package has a `files` list, add `plugin` to it.
@@ -305,7 +307,7 @@ App teams do not all use the newest version of `@acme/ui`. The skill always come
 claude plugin update acme-ui@acme-ui    # then restart Claude Code
 ```
 
-For Codex, run the two install commands again. For Mistral Vibe, copy the folder again. The plugin version is the library version, so `claude plugin update` finds the new one. If you give `--plugin-version`, change it with each release.
+For Codex, run the two install commands again. For Mistral Vibe, run the three copy commands again (they remove the old copy first). The plugin version is the library version, so `claude plugin update` finds the new one. If you give `--plugin-version`, change it with each release.
 
 ## Leave out components
 

@@ -74,9 +74,9 @@ After each update of \`${packageName}\`, run the two commands again, so that Cod
 Vibe 3 has no install command: copy the plugin into \`.vibe/plugins/\` of your app (or \`~/.vibe/plugins/\` for all projects), then run \`/reload-plugins\` in Vibe.
 
 \`\`\`sh
-${repo ? `git clone https://github.com/${repo} .vibe/plugins/${name}` : `mkdir -p .vibe/plugins && cp -R ${source} .vibe/plugins/${name}`}
+${repo ? `git clone https://github.com/${repo} .vibe/plugins/${name}` : `rm -rf .vibe/plugins/${name}\nmkdir -p .vibe/plugins\ncp -R ${source} .vibe/plugins/${name}`}
 \`\`\`
 
-${repo ? 'Run `git pull` in that folder' : 'Copy it again'} after each update of \`${packageName}\`.
+${repo ? 'Run `git pull` in that folder' : 'Run the three commands again'} after each update of \`${packageName}\`.
 `,
 };
