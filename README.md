@@ -18,6 +18,7 @@ You get an agent skill or `llms.txt` files that list the real selectors, inputs,
 
 ## Contents
 
+- [Skill or MCP server?](#skill-or-mcp-server)
 - [Who does what: three short stories](#who-does-what-three-short-stories)
 - [Output structure](#output-structure): `llms`, `skill` and `plugin`
 - [For app teams: three ways to get the skill](#for-app-teams-three-ways-to-get-the-skill)
@@ -38,6 +39,10 @@ An AI assistant that does not know your library guesses selectors, input names a
 | `llmify skill` | One [agent skill](https://agentskills.io) with a reference file per item | A project or a team |
 | `llmify plugin` | The skill with the manifests, to ship in your npm package | All users of your library |
 | `llmify check` | The problems of an `llms.txt` folder or a live site | CI |
+
+## Skill or MCP server?
+
+llmify gives the agent a skill: Markdown files that it reads, and that the library team can ship with its rules. [mcpify](https://mcpify.ngnomads.dev/) gives the agent an MCP server: tools with a fixed schema, and answers from the version in `node_modules`. Both make the agent use the real API. Most teams choose one, and you can use both. See [llmify or mcpify?](https://llmify.ngnomads.dev/#choose-tool) for a side-by-side table, and [Find your commands](https://llmify.ngnomads.dev/start/) for the commands for your case.
 
 ## Who does what: three short stories
 

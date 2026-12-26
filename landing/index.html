@@ -295,6 +295,15 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
 .cost td:first-child { color: var(--ink); }
 .cost td:last-child, .cost th:last-child { text-align: right; padding-right: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .compare td:not(:first-child), .compare th:not(:first-child) { text-align: right; white-space: normal; }
+/* llmify or mcpify: a comparison table. */
+.pick { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+.pick th, .pick td { text-align: left; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 16px; }
+.pick th { font-weight: 500; font-size: 15px; color: var(--ink-3); border-bottom-color: var(--line-2); }
+.pick td { color: var(--ink-2); width: 40%; }
+.pick td:first-child { color: var(--ink); width: 20%; }
+.pick-when { margin: 0 0 16px; padding-left: 20px; color: var(--ink-2); }
+.pick-when li + li { margin-top: 8px; }
+@media (max-width: 720px) { .pick th, .pick td { font-size: 15px; padding-right: 10px; } }
 </style>
 </head>
 <body>
@@ -329,7 +338,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
         <button class="copy" aria-live="polite" type="button" data-copy="hero-cmd" aria-label="Copy the llms command">Copy</button>
       </div>
     </div>
-    <p class="hero-links">Version 1.3.0 · Node 20 or later · <a href="https://www.npmjs.com/package/@ng-nomads/llmify" target="_blank" rel="noopener">Package on npm</a> · <a href="https://github.com/ng-nomads/llmify" target="_blank" rel="noopener">Source on GitHub</a></p>
+    <p class="hero-links">Need an MCP server instead of a skill? <a href="#choose-tool">Compare llmify and mcpify</a>.<br>Version 1.3.1 · Node 20 or later · <a href="https://www.npmjs.com/package/@ng-nomads/llmify" target="_blank" rel="noopener">Package on npm</a> · <a href="https://github.com/ng-nomads/llmify" target="_blank" rel="noopener">Source on GitHub</a></p>
   </div>
 
   <section id="flow" aria-labelledby="flow-title">
@@ -343,6 +352,31 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
         <li><a href="#step-3"><strong>Plugin</strong><span>The skill, ready to install. It ships in your npm package.</span></a></li>
         <li><a href="#users"><strong>Your users</strong><span>Turn on the plugin, or make the skill from the package name.</span></a></li>
       </ol>
+    </div>
+  </section>
+
+  <section id="choose-tool" aria-labelledby="choose-tool-title">
+    <div class="wrap">
+      <h2 id="choose-tool-title">llmify or mcpify?</h2>
+      <p class="intro">Both make an AI agent use the real API of an Angular library. They do it in two different ways, so choose the one that fits your setup. You can also use both: mcpify for exact API answers, and the llmify skill for the rules of the library team.</p>
+      <table class="pick">
+        <thead><tr><th scope="col"></th><th scope="col">llmify: a skill</th><th scope="col">mcpify: an MCP server</th></tr></thead>
+        <tbody>
+          <tr><td>What the agent gets</td><td>Markdown files that it reads when a task needs them</td><td>Tools that it calls. Each answer is structured data.</td></tr>
+          <tr><td>How strict</td><td>Soft: the model reads the text and must follow it</td><td>Hard: each tool has a schema for its input and output</td></tr>
+          <tr><td>Runs a process</td><td>No</td><td>Yes. The agent starts it with npx.</td></tr>
+          <tr><td>Library version</td><td>The version it was made from. A plugin in the package follows the package.</td><td>Always the installed version. It reads node_modules when it starts.</td></tr>
+          <tr><td>Rules of the library team</td><td>Yes, in the skill text</td><td>No. Only the API and the docs data.</td></tr>
+          <tr><td>In the context</td><td>The skill description. The rest only when needed.</td><td>The 8 tool definitions. Answers only when called.</td></tr>
+          <tr><td>Agents</td><td>Claude Code, Codex, Mistral Vibe and other agents that read skills</td><td>Any agent with MCP: Claude Code, Codex, Cursor, VS Code, Mistral Vibe</td></tr>
+          <tr><td>Who sets it up</td><td>The library team ships it, or the app team runs one command</td><td>The app team adds one server to the agent config</td></tr>
+        </tbody>
+      </table>
+      <ul class="pick-when">
+        <li><strong>Choose llmify</strong> when you make a library and want to ship guidance and rules with it, or when your agent reads skills and you want nothing to run.</li>
+        <li><strong>Choose mcpify</strong> when your app uses many libraries, when the answers must always match the installed version, or when your agent supports MCP but not skills.</li>
+      </ul>
+      <p class="after">Find your commands: <a href="https://llmify.ngnomads.dev/start/">llmify flow</a> · <a href="https://mcpify.ngnomads.dev/start/">mcpify flow</a>. More about mcpify: <a href="https://mcpify.ngnomads.dev/">mcpify.ngnomads.dev</a>.</p>
     </div>
   </section>
 
