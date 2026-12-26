@@ -1,0 +1,62 @@
+{
+  "$schema": "./agents.schema.json",
+  "agents": [
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "memoryFile": "CLAUDE.md",
+      "skillsFolder": ".claude/skills",
+      "runByName": { "skill": "/{name}", "plugin": "/{name}:{name}" },
+      "install": {
+        "node_modules": {
+          "code": ["claude plugin marketplace add {source}", "claude plugin install {name}@{name}"],
+          "note": "After each update of the library: claude plugin update {name}@{name}, then restart Claude Code."
+        },
+        "github": {
+          "code": ["claude plugin marketplace add {source}", "claude plugin install {name}@{name}"],
+          "note": "After each update of the library: claude plugin update {name}@{name}, then restart Claude Code."
+        }
+      }
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "memoryFile": "AGENTS.md",
+      "skillsFolder": ".agents/skills",
+      "runByName": { "skill": "${name}", "plugin": "${name}" },
+      "install": {
+        "node_modules": {
+          "code": ["codex plugin marketplace add {source}", "codex plugin add {name}@{name}"],
+          "note": "After each update of the library, run the two commands again."
+        },
+        "github": {
+          "code": ["codex plugin marketplace add {source}", "codex plugin add {name}@{name}"],
+          "note": "After each update of the library, run the two commands again."
+        }
+      },
+      "notes": {
+        "memoryLine": "Recommended for Codex: from version 0.176, it does not show skill descriptions to the model."
+      }
+    },
+    {
+      "id": "vibe",
+      "name": "Mistral Vibe",
+      "memoryFile": "AGENTS.md",
+      "skillsFolder": ".agents/skills",
+      "runByName": { "skill": "/{name}", "plugin": "/{name}:{name}" },
+      "install": {
+        "node_modules": {
+          "code": ["rm -rf .vibe/plugins/{name}", "mkdir -p .vibe/plugins", "cp -R {source} .vibe/plugins/{name}"],
+          "note": "Then run /reload-plugins in Vibe. After each update of the library, run the three commands again."
+        },
+        "github": {
+          "code": ["git clone https://github.com/{source} .vibe/plugins/{name}"],
+          "note": "Then run /reload-plugins in Vibe. After each update of the library, run git pull in that folder."
+        }
+      },
+      "notes": {
+        "projectSkills": "Mistral Vibe reads project skills only in a folder that you trust."
+      }
+    }
+  ]
+}

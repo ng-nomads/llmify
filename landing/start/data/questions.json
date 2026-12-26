@@ -1,0 +1,96 @@
+{
+  "$schema": "./questions.schema.json",
+  "requiredError": "Fill in this box.",
+  "steps": [
+    {
+      "id": "role", "kind": "choice", "question": "What do you build?",
+      "options": [
+        { "value": "library", "label": "A library", "hint": "An Angular library. You want the AI agents of app teams to use it correctly." },
+        { "value": "app", "label": "An application", "hint": "An app that uses a library. You want your AI agent to use that library correctly." }
+      ],
+      "summary": { "labels": { "library": "A library", "app": "An application" } }
+    },
+    {
+      "id": "libraryNames", "kind": "fields", "when": { "role": "library" }, "question": "Which library?",
+      "fields": [
+        { "key": "pkg", "label": "Package name", "value": "@acme/ui", "check": "package", "error": "Use an npm package name, for example @acme/ui." },
+        { "key": "dist", "label": "Folder of the built library (with its package.json)", "value": "dist/ui", "check": "folder", "error": "Use a folder path without spaces, for example dist/ui." }
+      ],
+      "summary": "{pkg}"
+    },
+    {
+      "id": "ship", "kind": "choice", "when": { "role": "library" }, "question": "How do app teams get it?",
+      "options": [
+        { "value": "package", "label": "Inside the library package", "hint": "Recommended. Every copy of the library has the plugin. No extra repository." },
+        { "value": "own", "label": "In its own npm package", "hint": "For example @acme/ui-ai. Normal users of the library do not download it." },
+        { "value": "repo", "label": "In a GitHub repository", "hint": "Users install the plugin without the library." },
+        { "value": "llms", "label": "Only llms.txt files on my docs site", "hint": "No plugin. Agents read the files from your site." }
+      ],
+      "summary": { "labels": { "package": "Inside the package", "own": "Own npm package", "repo": "GitHub repository", "llms": "llms.txt on the docs site" } }
+    },
+    {
+      "id": "pluginPackage", "kind": "fields", "question": "Which plugin package?",
+      "when": { "any": [{ "role": "library", "ship": "own" }, { "role": "app", "has": "own" }] },
+      "fields": [
+        {
+          "key": "pluginPackage", "label": "Package name of the plugin", "value": "{pkg}-ai",
+          "notEqual": { "key": "pkg", "error": "Use another name than the library." },
+          "check": "package", "error": "Use an npm package name, for example @acme/ui-ai."
+        }
+      ],
+      "summary": "{pluginPackage}"
+    },
+    {
+      "id": "repo", "kind": "fields", "question": "Which repository?",
+      "when": { "any": [{ "role": "library", "ship": "repo" }, { "role": "app", "has": "repo" }] },
+      "fields": [
+        { "key": "repo", "label": "GitHub repository (owner/name)", "value": "acme/ui-plugin", "check": "repo", "error": "Use owner/name, for example acme/ui-plugin." }
+      ],
+      "summary": "{repo}"
+    },
+    {
+      "id": "url", "kind": "fields", "when": { "role": "library", "ship": "llms" }, "question": "Where is your docs site?",
+      "fields": [
+        {
+          "key": "url", "label": "Address of the docs site (you can leave it empty)", "value": "", "optional": true,
+          "check": "url", "error": "Use a full address, for example https://ui.acme.dev/.", "example": "https://ui.acme.dev"
+        }
+      ],
+      "summary": { "template": "{url}", "empty": "No address" }
+    },
+    {
+      "id": "appNames", "kind": "fields", "when": { "role": "app" }, "question": "Which library does your app use?",
+      "fields": [
+        { "key": "pkg", "label": "Package name", "value": "@acme/ui", "check": "package", "error": "Use an npm package name, for example @acme/ui." }
+      ],
+      "summary": "{pkg}"
+    },
+    {
+      "id": "has", "kind": "choice", "when": { "role": "app" }, "question": "Does the library ship an AI plugin?",
+      "help": "To find out, look in its README, or run: ls node_modules/{pkg}/plugin",
+      "options": [
+        { "value": "inside", "label": "Yes, inside the package", "hint": "The folder node_modules/{pkg}/plugin is there." },
+        { "value": "own", "label": "Yes, as its own package", "hint": "Its README names a second package, for example @acme/ui-ai." },
+        { "value": "repo", "label": "Yes, on GitHub", "hint": "Its README names a plugin repository." },
+        { "value": "none", "label": "No, or I do not know", "hint": "llmify makes the skill from the package in node_modules." }
+      ],
+      "summary": { "labels": { "inside": "Plugin in the package", "own": "Own plugin package", "repo": "Plugin on GitHub", "none": "No plugin" } }
+    },
+    {
+      "id": "agents", "kind": "agents", "when": { "not": { "role": "library", "ship": "llms" } },
+      "question": { "from": "role", "labels": { "library": "Which agents do the app teams use?", "app": "Which agents do you use?" } },
+      "summary": "{agentNames}"
+    },
+    {
+      "id": "extras", "kind": "fields", "when": { "role": "library", "not": { "ship": "llms" } }, "question": "Anything to add? (you can skip this)",
+      "fields": [
+        { "key": "rules", "label": "Markdown file with your rules, for example docs/ai-rules.md", "value": "", "optional": true, "example": "docs/ai-rules.md" },
+        {
+          "key": "useWhen", "label": "Other names of the library, so that agents pick the skill", "value": "", "optional": true,
+          "placeholder": "Also for the Acme design system (ADS).", "example": "Also for the Acme design system (ADS) and the team's aal-* parts."
+        }
+      ],
+      "summary": { "filled": { "rules": "Rules", "useWhen": "Other names" }, "empty": "Nothing" }
+    }
+  ]
+}

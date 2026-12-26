@@ -28,6 +28,7 @@ You get an agent skill or `llms.txt` files that list the real selectors, inputs,
 - [Add your own instructions](#add-your-own-instructions)
 - [Check](#check)
 - [Options (CLI reference)](#options-cli-reference)
+- [Contribute](#contribute): add an agent to the flow page
 
 An AI assistant that does not know your library guesses selectors, input names and import paths. llmify reads the **built package** and writes what the assistant needs to know. You write nothing by hand.
 
@@ -498,6 +499,10 @@ llmify keeps a list of its files in `.llmify.json`. The next run removes pages o
 | `--plugin-version <v>` | `plugin`: the version. Default: the version of the library. |
 | `--agents <list>` | `plugin`: `claude`, `codex`, `vibe`, with commas. Default: all. See [Choose the agents](#choose-the-agents). |
 | `--plugin-package <name>` | `plugin`: the npm package that ships the plugin, when it is not the library. llmify also writes its `package.json`. See [In its own npm package](#in-its-own-npm-package). |
+
+## Contribute
+
+Add an agent to the flow page: the [Find your commands](https://llmify.ngnomads.dev/start/) page reads its agents, questions and commands from JSON files. See [landing/start/CONTRIBUTING.md](landing/start/CONTRIBUTING.md). For the dev commands, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

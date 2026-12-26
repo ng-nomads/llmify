@@ -1,5 +1,5 @@
 /** The last screen: the commands, in groups, each with its own numbers. */
-import { appResult, libraryResult } from './commands.js';
+import { resultGroups } from './engine/index.js';
 import { copyButton, element } from './dom.js';
 
 function blockView(block, index) {
@@ -14,8 +14,9 @@ function blockView(block, index) {
   ]);
 }
 
-export function resultView(answers, startAgain) {
-  const groups = (answers.role === 'library' ? libraryResult : appResult)(answers);
+/** The result screen for these answers. `data` is the loaded data (see engine/index.js). */
+export function resultView(data, answers, startAgain) {
+  const groups = resultGroups(data, answers);
   const sections = groups.map((group, index) => element('div', { className: 'group' }, [
     index === 0 ? element('h2', { tabIndex: -1, textContent: group.heading }) : element('h3', { textContent: group.heading }),
     group.intro && element('p', { className: 'group-intro', textContent: group.intro }),

@@ -1,0 +1,125 @@
+{
+  "$schema": "./paths.schema.json",
+  "vars": { "llmify": "npx @ng-nomads/llmify" },
+  "wordSets": {
+    "extraFlags": [
+      { "flag": "--agents", "value": "{agentsSubset}" },
+      { "flag": "--instructions", "value": "{rules}" },
+      { "flag": "--use-when", "value": "{useWhen}" }
+    ]
+  },
+  "blocks": {
+    "memoryLine": {
+      "title": "Optional: make it certain",
+      "label": "Add to {memoryFiles}",
+      "code": "For all UI work with {pkg}, use the {name} skill.",
+      "note": "Not needed in most cases: the agent finds the skill in its folder and uses it when a task matches it. This line makes the agent use it every time.{notes.memoryLine} For one prompt, start it with the skill name: {runByName}."
+    },
+    "otherPluginName": {
+      "title": "Another plugin name?",
+      "note": "These commands use the name {name}. If the README of the library team gives another name, use that one."
+    }
+  },
+  "paths": {
+    "library.package": {
+      "when": { "role": "library", "ship": "package" },
+      "groups": [
+        { "heading": "Run these, in this order", "blocks": [
+          { "title": "Make the plugin after each build",
+            "command": ["{llmify}", "plugin", "--dist", "{dist|quote}", "--out", { "quote": "{dist}/plugin" }, { "use": "extraFlags" }],
+            "note": "If the package.json of the library source (the build copies it to {dist}) has a \"files\" list, add \"plugin\" to it." },
+          { "title": "Publish", "code": "cd {dist|quote} && npm publish", "note": "The plugin is now in each copy of the library." }
+        ] },
+        { "heading": "What app teams run", "intro": "The README in the plugin folder has these commands.", "blocks": [
+          { "insert": "agentInstall", "source": "./node_modules/{pkg}/plugin", "sourceKind": "node_modules" }
+        ] }
+      ]
+    },
+    "library.own": {
+      "when": { "role": "library", "ship": "own" },
+      "groups": [
+        { "heading": "Run these, in this order", "blocks": [
+          { "title": "Make the plugin after each build",
+            "command": ["{llmify}", "plugin", "--dist", "{dist|quote}", "--out", { "quote": "{pluginDist}/plugin" }, "--plugin-package", "{pluginPackage}", { "use": "extraFlags" }],
+            "note": "llmify also writes {pluginDist}/package.json, with a peer dependency on {pkg}." },
+          { "title": "Publish", "code": "cd {pluginDist|quote} && npm publish", "note": "Publish it with each minor release of the library." }
+        ] },
+        { "heading": "What app teams run", "intro": "npm install --save-dev {pluginPackage}, then the commands below. The README in the plugin folder has them too.", "blocks": [
+          { "insert": "agentInstall", "source": "./node_modules/{pluginPackage}/plugin", "sourceKind": "node_modules" }
+        ] }
+      ]
+    },
+    "library.repo": {
+      "when": { "role": "library", "ship": "repo" },
+      "groups": [
+        { "heading": "Run these, in this order", "blocks": [
+          { "title": "Create the repository", "note": "Create an empty repository github.com/{repo}, with no README, license or .gitignore. llmify does not create it." },
+          { "title": "Clone it next to the library", "code": "git clone https://github.com/{repo}.git {clone}", "note": "Do this one time. Next time, run git -C {clone} pull." },
+          { "title": "Make the plugin in the clone, after each build",
+            "command": ["{llmify}", "plugin", "--dist", "{dist|quote}", "--out", "{clone}", "--repo", "{repo}", { "use": "extraFlags" }],
+            "note": "llmify never changes files that it did not make, such as .git." },
+          { "title": "Publish", "code": ["git -C {clone} add -A", "git -C {clone} commit -m \"feat: plugin for {pkg}\"", "git -C {clone} push origin HEAD"] }
+        ] },
+        { "heading": "What app teams run", "intro": "The README in the repository has these commands.", "blocks": [
+          { "insert": "agentInstall", "source": "{repo}", "sourceKind": "github" }
+        ] }
+      ]
+    },
+    "library.llms": {
+      "when": { "role": "library", "ship": "llms" },
+      "groups": [
+        { "heading": "Run these, in this order", "blocks": [
+          { "title": "Make the files after each build",
+            "command": ["{llmify}", "llms", "--dist", "{dist|quote}", "--out", "llms", { "flag": "--base-url", "value": "{url}" }] },
+          { "title": "Check them", "code": "{llmify} check llms" },
+          { "title": "Publish", "when": { "url": true },
+            "note": "Copy the files in llms/ to the folder served at {url}, so that {llmsAddress} works. App teams then add one line to AGENTS.md: \"For {pkg}, read {llmsAddress} first.\"" },
+          { "title": "Publish", "when": { "url": false },
+            "note": "Copy the files in llms/ to the root of your docs site, so that /llms.txt works. App teams then add one line to AGENTS.md: \"For {pkg}, read <your site>/llms.txt first.\"" }
+        ] }
+      ]
+    },
+    "app.inside": {
+      "when": { "role": "app", "has": "inside" },
+      "groups": [
+        { "heading": "Run these, in this order", "blocks": [
+          { "insert": "agentInstall", "source": "./node_modules/{pkg}/plugin", "sourceKind": "node_modules" },
+          { "insert": "memoryLine", "run": "plugin" },
+          { "insert": "otherPluginName" }
+        ] }
+      ]
+    },
+    "app.own": {
+      "when": { "role": "app", "has": "own" },
+      "groups": [
+        { "heading": "Run these, in this order", "blocks": [
+          { "title": "Install the plugin package", "code": "npm install --save-dev {pluginPackage}" },
+          { "insert": "agentInstall", "source": "./node_modules/{pluginPackage}/plugin", "sourceKind": "node_modules" },
+          { "insert": "memoryLine", "run": "plugin" },
+          { "insert": "otherPluginName" }
+        ] }
+      ]
+    },
+    "app.repo": {
+      "when": { "role": "app", "has": "repo" },
+      "groups": [
+        { "heading": "Run these, in this order", "blocks": [
+          { "insert": "agentInstall", "source": "{repo}", "sourceKind": "github" },
+          { "insert": "memoryLine", "run": "plugin" },
+          { "insert": "otherPluginName" }
+        ] }
+      ]
+    },
+    "app.none": {
+      "when": { "role": "app", "has": "none" },
+      "groups": [
+        { "heading": "Run these, in this order", "blocks": [
+          { "title": "Make the skill in your app", "forEach": "skillsFolder",
+            "code": "{llmify} skill --package {pkg} --out {skillsFolder}",
+            "note": "llmify reads {pkg} from node_modules. Commit the skill. Run the command again after each update of {pkg}.{notes.projectSkills}" },
+          { "insert": "memoryLine", "run": "skill" }
+        ] }
+      ]
+    }
+  }
+}
