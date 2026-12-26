@@ -29,8 +29,8 @@ export function runMake(command: MakeCommand, options: CliOptions): string {
 function makeFiles(command: MakeCommand, library: Library, options: CliOptions): FileMap {
   const instructions = options.instructions ? readFileSync(options.instructions, 'utf8') : undefined;
   if (command === 'llms') return makeLlmsFiles(library, { baseUrl: options['base-url'], instructions });
-  if (command === 'skill') return makeSkillFiles(library, { name: options.name, instructions });
-  return makePluginFiles(library, { name: options.name, instructions, repo: options.repo, version: options['plugin-version'], agents: readAgents(options.agents), pluginPackage: options['plugin-package'] });
+  if (command === 'skill') return makeSkillFiles(library, { name: options.name, instructions, useWhen: options['use-when'] });
+  return makePluginFiles(library, { name: options.name, instructions, useWhen: options['use-when'], repo: options.repo, version: options['plugin-version'], agents: readAgents(options.agents), pluginPackage: options['plugin-package'] });
 }
 
 /** With --plugin-package: the package.json of that package, in the folder above `plugin/`. */

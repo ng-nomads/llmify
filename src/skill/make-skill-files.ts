@@ -18,6 +18,8 @@ export interface SkillOptions {
   name?: string;
   /** Text of the library team. It goes into SKILL.md. */
   instructions?: string;
+  /** More words for the description, so that the agent picks the skill: other names of the library, old names. */
+  useWhen?: string;
 }
 
 const MAX_NAME = 64;
@@ -30,7 +32,7 @@ const VALID_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export function makeSkillFiles(library: Library, options: SkillOptions = {}): FileMap {
   const name = readSkillName(library, options.name);
-  const files: FileMap = new Map([[`${name}/SKILL.md`, writeSkill(library, name, options.instructions)]]);
+  const files: FileMap = new Map([[`${name}/SKILL.md`, writeSkill(library, name, options)]]);
   for (const item of library.items) files.set(`${name}/references/${item.slug}.md`, `${describeItem(library, item)}\n`);
   return files;
 }
@@ -42,9 +44,9 @@ export function readSkillName(library: Library, name = toKebabCase(library.name)
   return name;
 }
 
-function writeSkill(library: Library, name: string, instructions?: string): string {
+function writeSkill(library: Library, name: string, { instructions, useWhen }: SkillOptions): string {
   const start = joinBlocks([
-    writeFrontMatter(library, name),
+    writeFrontMatter(library, name, useWhen),
     `# ${library.name}`,
     library.description,
     writeRules(library),
@@ -54,11 +56,11 @@ function writeSkill(library: Library, name: string, instructions?: string): stri
 }
 
 /** JSON strings are valid YAML, so no text of the library can break the front matter. */
-function writeFrontMatter(library: Library, name: string): string {
+function writeFrontMatter(library: Library, name: string, useWhen?: string): string {
   return [
     '---',
     `name: ${name}`,
-    `description: ${JSON.stringify(writeDescription(library))}`,
+    `description: ${JSON.stringify(writeDescription(library, useWhen))}`,
     'metadata:',
     `  package: ${JSON.stringify(library.name)}`,
     `  version: ${JSON.stringify(library.version)}`,
@@ -66,11 +68,33 @@ function writeFrontMatter(library: Library, name: string): string {
   ].join('\n');
 }
 
-/** The agent reads only this text to decide if it needs the skill: first the use, then the names. */
-export function writeDescription(library: Library): string {
-  const names = library.items.map(({ api }) => toShortName(api.name));
-  const use = `Use when you write or change Angular code that uses ${library.name}, or when you need a UI part that it has. Gives the correct imports, selectors, inputs, outputs and examples.`;
-  return shorten(oneLine(`${use} Has: ${[...new Set(names)].join(', ')}.`), MAX_DESCRIPTION);
+/**
+ * The agent reads only this text to decide if it needs the skill. Users name items by selector
+ * (`acme-button`), not by class, and ask to migrate or fix, not only to write. So the text has
+ * the tasks, the selector prefixes, the words of the library team, then the names.
+ */
+export function writeDescription(library: Library, useWhen?: string): string {
+  const prefixes = readSelectorPrefixes(library);
+  const selectors = prefixes.length ? ` (selectors ${prefixes.map((prefix) => `${prefix}-*`).join(', ')})` : '';
+  const use = `Use for any task with ${library.name}${selectors}: write, change, fix, review or migrate code that uses it, replace deprecated or legacy parts, or answer questions about its API. Use it also when the user names one of its items without the package name.`;
+  const gives = 'Gives the correct imports, selectors, inputs, outputs and examples.';
+  const names = [...new Set(library.items.map(({ api }) => readItemName(api.selector, api.name)))];
+  return shorten(oneLine([use, useWhen, gives, `Has: ${names.join(', ')}.`].filter(Boolean).join(' ')), MAX_DESCRIPTION);
+}
+
+const ELEMENT_SELECTOR = /^([a-z][a-z0-9]*)-[a-z0-9-]+$/;
+
+/** The element selector when the item has one, else the class name. */
+const readItemName = (selector: string | undefined, className: string): string => (selector && ELEMENT_SELECTOR.test(selector) ? selector : toShortName(className));
+
+/** `acme` when two or more element selectors start with `acme-`. */
+export function readSelectorPrefixes(library: Library): string[] {
+  const counts = new Map<string, number>();
+  for (const { api } of library.items) {
+    const match = ELEMENT_SELECTOR.exec(api.selector ?? '');
+    if (match) counts.set(match[1]!, (counts.get(match[1]!) ?? 0) + 1);
+  }
+  return [...counts].filter(([, count]) => count >= 2).map(([prefix]) => prefix);
 }
 
 function writeRules(library: Library): string {

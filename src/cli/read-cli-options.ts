@@ -15,6 +15,7 @@ const CLI_FLAGS = {
   out: { type: 'string', short: 'o' },
   name: { type: 'string' },
   instructions: { type: 'string' },
+  'use-when': { type: 'string' },
   'base-url': { type: 'string' },
   repo: { type: 'string' },
   'plugin-version': { type: 'string' },
@@ -63,6 +64,8 @@ Options:
   --include <pattern>      Keep only these items. Same patterns. --exclude wins.
   -o, --out <dir>          Output folder.
   --instructions <file>    Markdown of the library team: rules for themes, forms, and so on.
+  --use-when <text>        More words for the skill description, so that agents pick the skill without /name.
+                           Example: --use-when "Also for the Acme design system (ADS) and the old aal-* components."
   --name <name>            Name of the skill and the plugin (default: @acme/ui -> acme-ui).
   --plugin-version <v>     Version of the plugin (default: the version of the library).
   --agents <list>          Agents of the plugin: claude, codex, vibe (default: all). Example: --agents claude,vibe

@@ -21,6 +21,7 @@ You get an agent skill or `llms.txt` files that list the real selectors, inputs,
 - [Who does what: three short stories](#who-does-what-three-short-stories)
 - [Output structure](#output-structure): `llms`, `skill` and `plugin`
 - [For app teams: three ways to get the skill](#for-app-teams-three-ways-to-get-the-skill)
+- [Use the skill: by name, or the agent picks it](#use-the-skill-by-name-or-the-agent-picks-it)
 - [Old and new versions of the library](#old-and-new-versions-of-the-library)
 - [Leave out components](#leave-out-components)
 - [One skill per library, not one per component](#one-skill-per-library-not-one-per-component)
@@ -238,6 +239,55 @@ Know what you get. llmify reads the built package, so:
 So option 3 is good, but options 1 and 2 are better: there the library team adds its examples and rules. Commit the skill and run the command again after each update of `@acme/ui`.
 
 
+## Use the skill: by name, or the agent picks it
+
+There are two ways. The examples use the skill `acme-ui`.
+
+### By name: always works
+
+Start the prompt with the skill name. The agent then reads the skill before it does anything.
+
+| Agent | Skill in a skills folder | Skill from the plugin |
+| --- | --- | --- |
+| Claude Code | `/acme-ui` | `/acme-ui:acme-ui` |
+| Codex | `$acme-ui`, or pick it from `/skills` | `$acme-ui` |
+| Mistral Vibe | `/acme-ui` | `/acme-ui` |
+
+```text
+/acme-ui migrate the aal-input in profile.component.html to the new input
+```
+
+### The agent picks it: no name needed
+
+The agent reads the description of each skill and uses the skill when the task fits. llmify writes the description for this: it has the tasks (write, change, fix, review, migrate, replace deprecated parts, questions about the API), the selector prefix (`acme-*`) and the item names.
+
+| Prompt | Does the agent pick `acme-ui`? |
+| --- | --- |
+| "Add an acme-button to the toolbar" | Yes: a selector of the library |
+| "Migrate aal-input legacy to the new input" | Yes, if `aal-input` is in the library or in `--use-when` |
+| "Why does the text field not show the error?" | Usually: the item name is in the description |
+| "Which inputs does the card have?" | Usually: a question about the API |
+| "Make the login page look better" | Maybe not: no word of the library. Use the name. |
+
+The agent decides, so the second way is likely, not certain. To make it more certain:
+
+1. **Give the other names of the library** with `--use-when`. For example the old prefix, the name of the design system or the name that people use for it:
+
+   ```sh
+   npx @ng-nomads/llmify plugin --package @acme/ui \
+     --use-when "Also for the Acme design system (ADS) and the old aal-* components."
+   ```
+
+   llmify puts this text before the item names, so the length limit never cuts it.
+
+2. **Add one line to `CLAUDE.md` or `AGENTS.md` of the app.** The agent reads this file in each session, so this is the most certain way:
+
+   ```text
+   For all UI work with @acme/ui, or with aal-* components, use the acme-ui skill.
+   ```
+
+   Do this for Codex too: from version 0.176, Codex does not show the skill descriptions to the model by default, so it picks skills by name.
+
 ## Old and new versions of the library
 
 App teams do not all use the newest version of `@acme/ui`. The skill always comes from the version that the app has, so the agent reads the right docs. The library team keeps no old docs: npm keeps each old version, and the skill is in it.
@@ -437,6 +487,7 @@ llmify keeps a list of its files in `.llmify.json`. The next run removes pages o
 | `--include <pattern>` | Keep only these items. Repeatable. |
 | `-o, --out <dir>` | The output folder. Default: `llms`, `skills` or `plugin`. |
 | `--instructions <file>` | Your own instructions, in Markdown. |
+| `--use-when <text>` | `skill`, `plugin`: more words for the skill description, so that agents pick the skill without its name. See [Use the skill](#use-the-skill-by-name-or-the-agent-picks-it). |
 | `--base-url <url>` | `llms`: the address that the files are served from. |
 | `-h, --help` | Show the help. |
 | `-v, --version` | Show the version. |

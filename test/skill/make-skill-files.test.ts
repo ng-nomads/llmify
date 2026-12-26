@@ -9,11 +9,26 @@ describe('skill', () => {
   test('the skill has valid front matter and a reference per item', () => {
     const files = makeSkillFiles(library);
     const skill = files.get('acme-ui/SKILL.md') as string;
-    expect(skill).toMatch(/^---\nname: acme-ui\ndescription: "Use when [^\n]*"\nmetadata:\n/);
+    expect(skill).toMatch(/^---\nname: acme-ui\ndescription: "Use for any task with [^\n]*"\nmetadata:\n/);
     expect(files.size).toBe(library.items.length + 1);
     const names = [...skill.matchAll(/^- ([a-z0-9/-]+)(:|$)/gm)].map((match) => match[1]);
     expect(names).toEqual(library.items.map((item) => item.slug));
     expect(names).toContain('tooltip/tooltip');
+  });
+
+  test('the description has the tasks, the selector prefix and the selectors, so that agents pick the skill', () => {
+    const description = writeDescription(library);
+    expect(description).toMatch(/fix, review or migrate/);
+    expect(description).toContain('(selectors acme-*)');
+    expect(description).toContain('acme-text-field');
+    expect(description).toContain('ConfirmDialog');
+  });
+
+  test('the words of the library team come before the names, so that the limit cannot cut them', () => {
+    const description = writeDescription(library, 'Also for the old aal-* components.');
+    expect(description.indexOf('aal-*')).toBeGreaterThan(-1);
+    expect(description.indexOf('aal-*')).toBeLessThan(description.indexOf('Has:'));
+    expect(makeSkillFiles(library, { useWhen: 'Also for ADS.' }).get('acme-ui/SKILL.md')).toContain('Also for ADS.');
   });
 
   test('text of the library cannot break the front matter, and the description has a limit', () => {

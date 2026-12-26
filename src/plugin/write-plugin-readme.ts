@@ -18,6 +18,7 @@ export function writePluginReadme(library: Library, name: string, { repo, agents
 An agent skill for the Angular library \`${library.name}\` ${library.version}. Your coding agent gets the correct imports, inputs, outputs and examples of ${library.items.length} items.
 ${repo ? '' : `\n${writeInstallLine(library.name, carrier)}\n`}
 ${sections.join('\n')}
+${writeUseSection(name, library.name, agents)}
 ## Other agents
 
 Copy \`skills/${name}\` into the skills folder of your agent, for example \`.agents/skills/\`.
@@ -25,6 +26,19 @@ Copy \`skills/${name}\` into the skills folder of your agent, for example \`.age
 ---
 
 Made by [llmify](https://github.com/ng-nomads/llmify). Do not change the files by hand: run \`llmify plugin\` again.
+`;
+}
+
+/** How to start the skill by name, and the line that makes the agent use it without the name. */
+function writeUseSection(name: string, packageName: string, agents: readonly Agent[]): string {
+  const commands: Record<Agent, string> = { claude: `Claude Code: \`/${name}:${name}\``, codex: `Codex: \`$${name}\``, vibe: `Mistral Vibe: \`/${name}\`` };
+  return `## Use the skill
+
+The agent uses the skill when a task names \`${packageName}\` or one of its items. To be sure, start the prompt with its name:
+
+${agents.map((agent) => `- ${commands[agent]}`).join('\n')}
+
+For each session without the name, add this line to \`CLAUDE.md\` or \`AGENTS.md\` of your app: "For all UI work with ${packageName}, use the ${name} skill."
 `;
 }
 
