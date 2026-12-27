@@ -3,6 +3,7 @@ import { isExampleOf, writeUsage, type ApiItem, type Example } from '@ng-nomads/
 import type { Library, LibraryItem } from './read-library.js';
 import { codeBlock, joinBlocks, listSection, oneLine, summarize } from './markdown.js';
 import { findTypes, usePublicNames } from './find-types.js';
+import { readScss, writeSignalLines, writeTemplateSlotLines } from './write-template-slots.js';
 
 type Input = ApiItem['inputs'][number];
 type Output = ApiItem['outputs'][number];
@@ -25,6 +26,8 @@ export function describeItem(library: Library, { api }: LibraryItem, level = 1):
     listSection(`${heading} Inputs`, api.inputs.map(writeInput)),
     listSection(`${heading} Outputs`, outputs.map(writeOutput)),
     listSection(`${heading} Content slots`, api.slots.map((slot) => withText(slot.selector === '*' ? '- Default slot' : `- \`${slot.selector}\``, slot.description))),
+    listSection(`${heading} Template slots (ng-template)`, writeTemplateSlotLines(api, library.model.items)),
+    listSection(`${heading} Public signals`, writeSignalLines(api)),
     listSection(`${heading} Methods`, listMethods(api).map((method) => withText(`- \`${oneLine(method.signature)}\``, summarize(method.description)))),
     types.length > 0 ? `${heading} Types\n\n${codeBlock('ts', types.join('\n\n'))}` : '',
     writeExamples(library, api, heading),
@@ -86,5 +89,6 @@ function writeExample(example: Example, heading: string): string {
     example.description?.trim(),
     example.html && codeBlock('html', example.html),
     example.ts && codeBlock('ts', example.ts),
+    readScss(example) && codeBlock('scss', readScss(example) as string),
   ]);
 }
