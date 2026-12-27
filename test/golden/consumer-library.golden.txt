@@ -1,0 +1,1196 @@
+=== llms/components/acme-button.md
+# ButtonComponent
+
+A button for the main actions of a screen.
+
+- Import: `import { ButtonComponent } from '@acme/ui';`
+- Selector: `acme-button`
+- Kind: component
+
+## Inputs
+
+- `label: string = 'Save'`: The text on the button.
+- `variant: AcmeButtonVariant = 'filled'`: The look of the button.
+- `disabled: boolean = false`: Turns the button off.
+- `aria-label: string` (required): The accessible name. Required when the button shows only an icon.
+- `pressed: boolean = false` (two-way): True while the button is pressed (toggle buttons).
+
+## Outputs
+
+- `clicked: MouseEvent`: Emits when the user clicks the button.
+
+## Content slots
+
+- `[acmeButtonIcon]`
+- Default slot
+
+## Methods
+
+- `focus(): void`: Moves the focus to the button.
+
+## Types
+
+```ts
+type AcmeButtonVariant = 'filled' | 'outlined' | 'text';
+```
+
+## Examples
+
+### ButtonComponent JSDoc example 1
+
+```html
+<acme-button label="Save" variant="filled" />
+```
+
+=== llms/components/acme-card.md
+# CardComponent
+
+A card that groups content about one subject.
+
+- Import: `import { CardModule } from '@acme/ui';`
+- Selector: `acme-card`
+- Kind: component
+- Not standalone: import `CardModule`
+- Deprecated: Use `PanelComponent` from `@acme/ui/panel` in version 2.
+
+## Inputs
+
+- `title: string = ''`: The card title.
+- `elevation: number = 1`: The shadow depth, 0 to 3.
+
+## Outputs
+
+- `closed: string`: Emits the card title when the user closes the card.
+
+## Content slots
+
+- `acme-card-header`
+- Default slot
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { CardModule } from '@acme/ui';
+
+@Component({
+  selector: 'app-example',
+  imports: [CardModule],
+  template: `
+    <acme-card (closed)="onClosed($event)">
+      <acme-card-header>…</acme-card-header>
+      Content
+    </acme-card>
+  `,
+})
+export class ExampleComponent {
+  onClosed(event: string): void {}
+}
+```
+
+=== llms/components/acme-text-field.md
+# TextFieldComponent
+
+A one-line text field.
+
+- Import: `import { TextFieldComponent } from '@acme/ui';`
+- Selector: `acme-text-field`
+- Kind: component
+
+## Inputs
+
+- `label: string`: The field label.
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { TextFieldComponent } from '@acme/ui';
+
+@Component({
+  selector: 'app-example',
+  imports: [TextFieldComponent],
+  template: `
+    <acme-text-field></acme-text-field>
+  `,
+})
+export class ExampleComponent {}
+```
+
+=== llms/components/confirm-dialog.md
+# ConfirmDialogComponent
+
+Asks the user to confirm an action. Open it with a dialog service.
+
+- Import: `import { ConfirmDialogComponent } from '@acme/ui';`
+- Kind: component
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { ConfirmDialogComponent } from '@acme/ui';
+
+// For example: this.dialog.open(ConfirmDialogComponent);
+```
+
+=== llms/components/host-logic.md
+# HostLogicComponent
+
+Shared host logic, used inside the library only.
+
+- Import: `import { HostLogicComponent } from '@acme/ui';`
+- Kind: component
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { HostLogicComponent } from '@acme/ui';
+```
+
+=== llms/components/notify.md
+# NotifyService
+
+Shows short messages at the bottom of the screen.
+
+- Import: `import { NotifyService } from '@acme/ui';`
+- Kind: service
+
+## Methods
+
+- `show(text: string, duration?: number): void`: Shows a message.
+- `clear(): void`: Removes all messages.
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { inject } from '@angular/core';
+import { NotifyService } from '@acme/ui';
+
+private readonly notifyService = inject(NotifyService);
+```
+
+=== llms/components/tooltip/tooltip.md
+# TooltipDirective
+
+Shows a short text when the user points at the element.
+
+- Import: `import { TooltipDirective } from '@acme/ui/tooltip';`
+- Selector: `[acmeTooltip]`
+- Kind: directive
+
+## Inputs
+
+- `acmeTooltip: string` (required): The tooltip text.
+- `acmeTooltipPosition: 'above' | 'below'`: Where the tooltip shows.
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { TooltipDirective } from '@acme/ui/tooltip';
+
+@Component({
+  selector: 'app-example',
+  imports: [TooltipDirective],
+  template: `
+    <div acmeTooltip="text"></div>
+  `,
+})
+export class ExampleComponent {}
+```
+
+=== llms/components/truncate.md
+# TruncatePipe
+
+Cuts a text to a length and adds an ellipsis.
+
+- Import: `import { TruncatePipe } from '@acme/ui';`
+- Pipe name: `acmeTruncate`
+- Kind: pipe
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { TruncatePipe } from '@acme/ui';
+
+@Component({
+  selector: 'app-example',
+  imports: [TruncatePipe],
+  template: `
+    {{ value | acmeTruncate }}
+  `,
+})
+export class ExampleComponent {
+  value = 'text';
+}
+```
+
+=== llms/llms-full.txt
+# @acme/ui 1.2.0
+
+> Acme UI: buttons, cards and tooltips for Angular. API of @acme/ui 1.2.0.
+
+## ButtonComponent
+
+A button for the main actions of a screen.
+
+- Import: `import { ButtonComponent } from '@acme/ui';`
+- Selector: `acme-button`
+- Kind: component
+
+### Inputs
+
+- `label: string = 'Save'`: The text on the button.
+- `variant: AcmeButtonVariant = 'filled'`: The look of the button.
+- `disabled: boolean = false`: Turns the button off.
+- `aria-label: string` (required): The accessible name. Required when the button shows only an icon.
+- `pressed: boolean = false` (two-way): True while the button is pressed (toggle buttons).
+
+### Outputs
+
+- `clicked: MouseEvent`: Emits when the user clicks the button.
+
+### Content slots
+
+- `[acmeButtonIcon]`
+- Default slot
+
+### Methods
+
+- `focus(): void`: Moves the focus to the button.
+
+### Types
+
+```ts
+type AcmeButtonVariant = 'filled' | 'outlined' | 'text';
+```
+
+### Examples
+
+#### ButtonComponent JSDoc example 1
+
+```html
+<acme-button label="Save" variant="filled" />
+```
+
+## CardComponent
+
+A card that groups content about one subject.
+
+- Import: `import { CardModule } from '@acme/ui';`
+- Selector: `acme-card`
+- Kind: component
+- Not standalone: import `CardModule`
+- Deprecated: Use `PanelComponent` from `@acme/ui/panel` in version 2.
+
+### Inputs
+
+- `title: string = ''`: The card title.
+- `elevation: number = 1`: The shadow depth, 0 to 3.
+
+### Outputs
+
+- `closed: string`: Emits the card title when the user closes the card.
+
+### Content slots
+
+- `acme-card-header`
+- Default slot
+
+### Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { CardModule } from '@acme/ui';
+
+@Component({
+  selector: 'app-example',
+  imports: [CardModule],
+  template: `
+    <acme-card (closed)="onClosed($event)">
+      <acme-card-header>…</acme-card-header>
+      Content
+    </acme-card>
+  `,
+})
+export class ExampleComponent {
+  onClosed(event: string): void {}
+}
+```
+
+## ConfirmDialogComponent
+
+Asks the user to confirm an action. Open it with a dialog service.
+
+- Import: `import { ConfirmDialogComponent } from '@acme/ui';`
+- Kind: component
+
+### Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { ConfirmDialogComponent } from '@acme/ui';
+
+// For example: this.dialog.open(ConfirmDialogComponent);
+```
+
+## HostLogicComponent
+
+Shared host logic, used inside the library only.
+
+- Import: `import { HostLogicComponent } from '@acme/ui';`
+- Kind: component
+
+### Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { HostLogicComponent } from '@acme/ui';
+```
+
+## TextFieldComponent
+
+A one-line text field.
+
+- Import: `import { TextFieldComponent } from '@acme/ui';`
+- Selector: `acme-text-field`
+- Kind: component
+
+### Inputs
+
+- `label: string`: The field label.
+
+### Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { TextFieldComponent } from '@acme/ui';
+
+@Component({
+  selector: 'app-example',
+  imports: [TextFieldComponent],
+  template: `
+    <acme-text-field></acme-text-field>
+  `,
+})
+export class ExampleComponent {}
+```
+
+## TooltipDirective
+
+Shows a short text when the user points at the element.
+
+- Import: `import { TooltipDirective } from '@acme/ui/tooltip';`
+- Selector: `[acmeTooltip]`
+- Kind: directive
+
+### Inputs
+
+- `acmeTooltip: string` (required): The tooltip text.
+- `acmeTooltipPosition: 'above' | 'below'`: Where the tooltip shows.
+
+### Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { TooltipDirective } from '@acme/ui/tooltip';
+
+@Component({
+  selector: 'app-example',
+  imports: [TooltipDirective],
+  template: `
+    <div acmeTooltip="text"></div>
+  `,
+})
+export class ExampleComponent {}
+```
+
+## TruncatePipe
+
+Cuts a text to a length and adds an ellipsis.
+
+- Import: `import { TruncatePipe } from '@acme/ui';`
+- Pipe name: `acmeTruncate`
+- Kind: pipe
+
+### Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { TruncatePipe } from '@acme/ui';
+
+@Component({
+  selector: 'app-example',
+  imports: [TruncatePipe],
+  template: `
+    {{ value | acmeTruncate }}
+  `,
+})
+export class ExampleComponent {
+  value = 'text';
+}
+```
+
+## NotifyService
+
+Shows short messages at the bottom of the screen.
+
+- Import: `import { NotifyService } from '@acme/ui';`
+- Kind: service
+
+### Methods
+
+- `show(text: string, duration?: number): void`: Shows a message.
+- `clear(): void`: Removes all messages.
+
+### Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { inject } from '@angular/core';
+import { NotifyService } from '@acme/ui';
+
+private readonly notifyService = inject(NotifyService);
+```
+
+=== llms/llms.txt
+# @acme/ui
+
+> Acme UI: buttons, cards and tooltips for Angular. API of @acme/ui 1.2.0.
+
+Base URL: https://acme.dev/ui/
+
+## Components
+
+- [ButtonComponent](components/acme-button.md): `acme-button`, A button for the main actions of a screen.
+- [CardComponent](components/acme-card.md): `acme-card`, deprecated, A card that groups content about one subject.
+- [ConfirmDialogComponent](components/confirm-dialog.md): Asks the user to confirm an action.
+- [HostLogicComponent](components/host-logic.md): Shared host logic, used inside the library only.
+- [TextFieldComponent](components/acme-text-field.md): `acme-text-field`, A one-line text field.
+
+## Directives
+
+- [TooltipDirective](components/tooltip/tooltip.md): `[acmeTooltip]`, Shows a short text when the user points at the element.
+
+## Pipes
+
+- [TruncatePipe](components/truncate.md): `acmeTruncate`, Cuts a text to a length and adds an ellipsis.
+
+## Services
+
+- [NotifyService](components/notify.md): Shows short messages at the bottom of the screen.
+
+## Full text
+
+- [llms-full.txt](llms-full.txt): Every page above in one file
+
+=== skill/acme-ui/SKILL.md
+---
+name: acme-ui
+description: "Use for any task with @acme/ui (selectors acme-*): write, change, fix, review or migrate code that uses it, replace deprecated or legacy parts, or answer questions about its API. Use it also when the user names one of its items without the package name. Gives the correct imports, selectors, inputs, outputs and examples. Has: acme-button, acme-card, ConfirmDialog, HostLogic, acme-text-field, Tooltip, Truncate, Notify."
+metadata:
+  package: "@acme/ui"
+  version: "1.2.0"
+---
+
+# @acme/ui
+
+Acme UI: buttons, cards and tooltips for Angular.
+
+## How to use this skill
+
+1. Find the item in the lists below. Each name is also the name of its file: `references/<name>.md`.
+2. Read that file before you write code. Open only the files that you need, never all of them.
+3. Use only the inputs, outputs and slots in that file. If the library does not have something, say so. Do not invent it.
+4. Copy the import path from the file.
+
+These files describe version 1.2.0. If `node_modules/@acme/ui/package.json` has another version, check the types in that package too.
+
+## Components
+
+- acme-button: A button for the main actions of a screen.
+- acme-card: deprecated, A card that groups content about one subject.
+- confirm-dialog: Asks the user to confirm an action.
+- host-logic: Shared host logic, used inside the library only.
+- acme-text-field: A one-line text field.
+
+## Directives
+
+- tooltip/tooltip: Shows a short text when the user points at the element.
+
+## Pipes
+
+- truncate: Cuts a text to a length and adds an ellipsis.
+
+## Services
+
+- notify: Shows short messages at the bottom of the screen.
+
+=== skill/acme-ui/references/acme-button.md
+# ButtonComponent
+
+A button for the main actions of a screen.
+
+- Import: `import { ButtonComponent } from '@acme/ui';`
+- Selector: `acme-button`
+- Kind: component
+
+## Inputs
+
+- `label: string = 'Save'`: The text on the button.
+- `variant: AcmeButtonVariant = 'filled'`: The look of the button.
+- `disabled: boolean = false`: Turns the button off.
+- `aria-label: string` (required): The accessible name. Required when the button shows only an icon.
+- `pressed: boolean = false` (two-way): True while the button is pressed (toggle buttons).
+
+## Outputs
+
+- `clicked: MouseEvent`: Emits when the user clicks the button.
+
+## Content slots
+
+- `[acmeButtonIcon]`
+- Default slot
+
+## Methods
+
+- `focus(): void`: Moves the focus to the button.
+
+## Types
+
+```ts
+type AcmeButtonVariant = 'filled' | 'outlined' | 'text';
+```
+
+## Examples
+
+### ButtonComponent JSDoc example 1
+
+```html
+<acme-button label="Save" variant="filled" />
+```
+
+=== skill/acme-ui/references/acme-card.md
+# CardComponent
+
+A card that groups content about one subject.
+
+- Import: `import { CardModule } from '@acme/ui';`
+- Selector: `acme-card`
+- Kind: component
+- Not standalone: import `CardModule`
+- Deprecated: Use `PanelComponent` from `@acme/ui/panel` in version 2.
+
+## Inputs
+
+- `title: string = ''`: The card title.
+- `elevation: number = 1`: The shadow depth, 0 to 3.
+
+## Outputs
+
+- `closed: string`: Emits the card title when the user closes the card.
+
+## Content slots
+
+- `acme-card-header`
+- Default slot
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { CardModule } from '@acme/ui';
+
+@Component({
+  selector: 'app-example',
+  imports: [CardModule],
+  template: `
+    <acme-card (closed)="onClosed($event)">
+      <acme-card-header>…</acme-card-header>
+      Content
+    </acme-card>
+  `,
+})
+export class ExampleComponent {
+  onClosed(event: string): void {}
+}
+```
+
+=== skill/acme-ui/references/acme-text-field.md
+# TextFieldComponent
+
+A one-line text field.
+
+- Import: `import { TextFieldComponent } from '@acme/ui';`
+- Selector: `acme-text-field`
+- Kind: component
+
+## Inputs
+
+- `label: string`: The field label.
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { TextFieldComponent } from '@acme/ui';
+
+@Component({
+  selector: 'app-example',
+  imports: [TextFieldComponent],
+  template: `
+    <acme-text-field></acme-text-field>
+  `,
+})
+export class ExampleComponent {}
+```
+
+=== skill/acme-ui/references/confirm-dialog.md
+# ConfirmDialogComponent
+
+Asks the user to confirm an action. Open it with a dialog service.
+
+- Import: `import { ConfirmDialogComponent } from '@acme/ui';`
+- Kind: component
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { ConfirmDialogComponent } from '@acme/ui';
+
+// For example: this.dialog.open(ConfirmDialogComponent);
+```
+
+=== skill/acme-ui/references/host-logic.md
+# HostLogicComponent
+
+Shared host logic, used inside the library only.
+
+- Import: `import { HostLogicComponent } from '@acme/ui';`
+- Kind: component
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { HostLogicComponent } from '@acme/ui';
+```
+
+=== skill/acme-ui/references/notify.md
+# NotifyService
+
+Shows short messages at the bottom of the screen.
+
+- Import: `import { NotifyService } from '@acme/ui';`
+- Kind: service
+
+## Methods
+
+- `show(text: string, duration?: number): void`: Shows a message.
+- `clear(): void`: Removes all messages.
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { inject } from '@angular/core';
+import { NotifyService } from '@acme/ui';
+
+private readonly notifyService = inject(NotifyService);
+```
+
+=== skill/acme-ui/references/tooltip/tooltip.md
+# TooltipDirective
+
+Shows a short text when the user points at the element.
+
+- Import: `import { TooltipDirective } from '@acme/ui/tooltip';`
+- Selector: `[acmeTooltip]`
+- Kind: directive
+
+## Inputs
+
+- `acmeTooltip: string` (required): The tooltip text.
+- `acmeTooltipPosition: 'above' | 'below'`: Where the tooltip shows.
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { TooltipDirective } from '@acme/ui/tooltip';
+
+@Component({
+  selector: 'app-example',
+  imports: [TooltipDirective],
+  template: `
+    <div acmeTooltip="text"></div>
+  `,
+})
+export class ExampleComponent {}
+```
+
+=== skill/acme-ui/references/truncate.md
+# TruncatePipe
+
+Cuts a text to a length and adds an ellipsis.
+
+- Import: `import { TruncatePipe } from '@acme/ui';`
+- Pipe name: `acmeTruncate`
+- Kind: pipe
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { TruncatePipe } from '@acme/ui';
+
+@Component({
+  selector: 'app-example',
+  imports: [TruncatePipe],
+  template: `
+    {{ value | acmeTruncate }}
+  `,
+})
+export class ExampleComponent {
+  value = 'text';
+}
+```
+
+=== plugin/.agents/plugins/marketplace.json
+{
+  "name": "acme-ui",
+  "plugins": [
+    {
+      "name": "acme-ui",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
+
+=== plugin/.claude-plugin/marketplace.json
+{
+  "name": "acme-ui",
+  "owner": {
+    "name": "acme"
+  },
+  "metadata": {
+    "description": "Skill for the Angular library @acme/ui."
+  },
+  "plugins": [
+    {
+      "name": "acme-ui",
+      "source": "./",
+      "description": "Skill for the Angular library @acme/ui."
+    }
+  ]
+}
+
+=== plugin/.claude-plugin/plugin.json
+{
+  "name": "acme-ui",
+  "version": "1.2.0",
+  "description": "Skill for the Angular library @acme/ui.",
+  "author": {
+    "name": "acme"
+  }
+}
+
+=== plugin/.codex-plugin/plugin.json
+{
+  "name": "acme-ui",
+  "version": "1.2.0",
+  "description": "Skill for the Angular library @acme/ui.",
+  "skills": "./skills/"
+}
+
+=== plugin/README.md
+# acme-ui
+
+An agent skill for the Angular library `@acme/ui` 1.2.0. Your coding agent gets the correct imports, inputs, outputs and examples of 8 items.
+
+## Claude Code
+
+```sh
+claude plugin marketplace add acme/ui
+claude plugin install acme-ui@acme-ui
+```
+
+Claude Code keeps a copy of each version. After each update of `@acme/ui`, run `claude plugin update acme-ui@acme-ui` and restart Claude Code.
+
+## Codex
+
+```sh
+codex plugin marketplace add acme/ui
+codex plugin add acme-ui@acme-ui
+```
+
+After each update of `@acme/ui`, run the two commands again, so that Codex reads the new version.
+
+## Mistral Vibe
+
+Vibe 3 has no install command: copy the plugin into `.vibe/plugins/` of your app (or `~/.vibe/plugins/` for all projects), then run `/reload-plugins` in Vibe.
+
+```sh
+git clone https://github.com/acme/ui .vibe/plugins/acme-ui
+```
+
+Run `git pull` in that folder after each update of `@acme/ui`.
+
+## Use the skill
+
+The agent uses the skill when a task names `@acme/ui` or one of its items. To be sure, start the prompt with its name:
+
+- Claude Code: `/acme-ui:acme-ui`
+- Codex: `$acme-ui`
+- Mistral Vibe: `/acme-ui:acme-ui`
+
+For each session without the name, add this line to `CLAUDE.md` or `AGENTS.md` of your app: "For all UI work with @acme/ui, use the acme-ui skill."
+
+## Other agents
+
+Copy `skills/acme-ui` into the skills folder of your agent, for example `.agents/skills/`.
+
+---
+
+Made by [llmify](https://github.com/ng-nomads/llmify). Do not change the files by hand: run `llmify plugin` again.
+
+=== plugin/plugin.json
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "acme-ui",
+  "version": "1.2.0",
+  "description": "Skill for the Angular library @acme/ui.",
+  "author": {
+    "name": "acme"
+  }
+}
+
+=== plugin/skills/acme-ui/SKILL.md
+---
+name: acme-ui
+description: "Use for any task with @acme/ui (selectors acme-*): write, change, fix, review or migrate code that uses it, replace deprecated or legacy parts, or answer questions about its API. Use it also when the user names one of its items without the package name. Gives the correct imports, selectors, inputs, outputs and examples. Has: acme-button, acme-card, ConfirmDialog, HostLogic, acme-text-field, Tooltip, Truncate, Notify."
+metadata:
+  package: "@acme/ui"
+  version: "1.2.0"
+---
+
+# @acme/ui
+
+Acme UI: buttons, cards and tooltips for Angular.
+
+## How to use this skill
+
+1. Find the item in the lists below. Each name is also the name of its file: `references/<name>.md`.
+2. Read that file before you write code. Open only the files that you need, never all of them.
+3. Use only the inputs, outputs and slots in that file. If the library does not have something, say so. Do not invent it.
+4. Copy the import path from the file.
+
+These files describe version 1.2.0. If `node_modules/@acme/ui/package.json` has another version, check the types in that package too.
+
+## Components
+
+- acme-button: A button for the main actions of a screen.
+- acme-card: deprecated, A card that groups content about one subject.
+- confirm-dialog: Asks the user to confirm an action.
+- host-logic: Shared host logic, used inside the library only.
+- acme-text-field: A one-line text field.
+
+## Directives
+
+- tooltip/tooltip: Shows a short text when the user points at the element.
+
+## Pipes
+
+- truncate: Cuts a text to a length and adds an ellipsis.
+
+## Services
+
+- notify: Shows short messages at the bottom of the screen.
+
+=== plugin/skills/acme-ui/references/acme-button.md
+# ButtonComponent
+
+A button for the main actions of a screen.
+
+- Import: `import { ButtonComponent } from '@acme/ui';`
+- Selector: `acme-button`
+- Kind: component
+
+## Inputs
+
+- `label: string = 'Save'`: The text on the button.
+- `variant: AcmeButtonVariant = 'filled'`: The look of the button.
+- `disabled: boolean = false`: Turns the button off.
+- `aria-label: string` (required): The accessible name. Required when the button shows only an icon.
+- `pressed: boolean = false` (two-way): True while the button is pressed (toggle buttons).
+
+## Outputs
+
+- `clicked: MouseEvent`: Emits when the user clicks the button.
+
+## Content slots
+
+- `[acmeButtonIcon]`
+- Default slot
+
+## Methods
+
+- `focus(): void`: Moves the focus to the button.
+
+## Types
+
+```ts
+type AcmeButtonVariant = 'filled' | 'outlined' | 'text';
+```
+
+## Examples
+
+### ButtonComponent JSDoc example 1
+
+```html
+<acme-button label="Save" variant="filled" />
+```
+
+=== plugin/skills/acme-ui/references/acme-card.md
+# CardComponent
+
+A card that groups content about one subject.
+
+- Import: `import { CardModule } from '@acme/ui';`
+- Selector: `acme-card`
+- Kind: component
+- Not standalone: import `CardModule`
+- Deprecated: Use `PanelComponent` from `@acme/ui/panel` in version 2.
+
+## Inputs
+
+- `title: string = ''`: The card title.
+- `elevation: number = 1`: The shadow depth, 0 to 3.
+
+## Outputs
+
+- `closed: string`: Emits the card title when the user closes the card.
+
+## Content slots
+
+- `acme-card-header`
+- Default slot
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { CardModule } from '@acme/ui';
+
+@Component({
+  selector: 'app-example',
+  imports: [CardModule],
+  template: `
+    <acme-card (closed)="onClosed($event)">
+      <acme-card-header>…</acme-card-header>
+      Content
+    </acme-card>
+  `,
+})
+export class ExampleComponent {
+  onClosed(event: string): void {}
+}
+```
+
+=== plugin/skills/acme-ui/references/acme-text-field.md
+# TextFieldComponent
+
+A one-line text field.
+
+- Import: `import { TextFieldComponent } from '@acme/ui';`
+- Selector: `acme-text-field`
+- Kind: component
+
+## Inputs
+
+- `label: string`: The field label.
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { TextFieldComponent } from '@acme/ui';
+
+@Component({
+  selector: 'app-example',
+  imports: [TextFieldComponent],
+  template: `
+    <acme-text-field></acme-text-field>
+  `,
+})
+export class ExampleComponent {}
+```
+
+=== plugin/skills/acme-ui/references/confirm-dialog.md
+# ConfirmDialogComponent
+
+Asks the user to confirm an action. Open it with a dialog service.
+
+- Import: `import { ConfirmDialogComponent } from '@acme/ui';`
+- Kind: component
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { ConfirmDialogComponent } from '@acme/ui';
+
+// For example: this.dialog.open(ConfirmDialogComponent);
+```
+
+=== plugin/skills/acme-ui/references/host-logic.md
+# HostLogicComponent
+
+Shared host logic, used inside the library only.
+
+- Import: `import { HostLogicComponent } from '@acme/ui';`
+- Kind: component
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { HostLogicComponent } from '@acme/ui';
+```
+
+=== plugin/skills/acme-ui/references/notify.md
+# NotifyService
+
+Shows short messages at the bottom of the screen.
+
+- Import: `import { NotifyService } from '@acme/ui';`
+- Kind: service
+
+## Methods
+
+- `show(text: string, duration?: number): void`: Shows a message.
+- `clear(): void`: Removes all messages.
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { inject } from '@angular/core';
+import { NotifyService } from '@acme/ui';
+
+private readonly notifyService = inject(NotifyService);
+```
+
+=== plugin/skills/acme-ui/references/tooltip/tooltip.md
+# TooltipDirective
+
+Shows a short text when the user points at the element.
+
+- Import: `import { TooltipDirective } from '@acme/ui/tooltip';`
+- Selector: `[acmeTooltip]`
+- Kind: directive
+
+## Inputs
+
+- `acmeTooltip: string` (required): The tooltip text.
+- `acmeTooltipPosition: 'above' | 'below'`: Where the tooltip shows.
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { TooltipDirective } from '@acme/ui/tooltip';
+
+@Component({
+  selector: 'app-example',
+  imports: [TooltipDirective],
+  template: `
+    <div acmeTooltip="text"></div>
+  `,
+})
+export class ExampleComponent {}
+```
+
+=== plugin/skills/acme-ui/references/truncate.md
+# TruncatePipe
+
+Cuts a text to a length and adds an ellipsis.
+
+- Import: `import { TruncatePipe } from '@acme/ui';`
+- Pipe name: `acmeTruncate`
+- Kind: pipe
+
+## Example
+
+Made from the API. Replace the sample values.
+
+```ts
+import { Component } from '@angular/core';
+import { TruncatePipe } from '@acme/ui';
+
+@Component({
+  selector: 'app-example',
+  imports: [TruncatePipe],
+  template: `
+    {{ value | acmeTruncate }}
+  `,
+})
+export class ExampleComponent {
+  value = 'text';
+}
+```
