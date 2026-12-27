@@ -463,6 +463,12 @@ It reads files only and never runs library code. The text of the library goes in
 
 Components, directives, pipes and services are included. Abstract classes and entry points for tests are not.
 
+### Optional: ngcode component manifest
+
+[`@ng-nomads/storybook-addon-ngcode`](https://storybook-addon-ngcode.ngnomads.dev) 1.1 and later writes `manifests/ngcode.json` when you run `storybook build` (Storybook 11, with `features.componentsManifest` on; it is on by default in `@storybook/angular-vite`). You do not need it, and there is no new option: give the built Storybook with `--docs storybook-static`, as for other Storybook data.
+
+When the file is there, the pages and the skill references get the stories with ready code (HTML, TS and SCSS) as examples, a "Template slots (ng-template)" section with the context type, and a "Public signals" section. The installed package stays the source of the API. Without the file, the output is the same as before. It needs mcpify 1.2 or later, which reads the manifest.
+
 ## Check
 
 ```sh
