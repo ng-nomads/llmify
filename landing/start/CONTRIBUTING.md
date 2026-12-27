@@ -1,4 +1,4 @@
-# Contribute to the "Starter workflow" page
+# Contribute to the "Quick start" page
 
 The page asks some questions. Then it shows the commands for the answers, in order.
 All questions, agents and commands are in JSON files in `data/`. To change the page, you change these files. You do not change JavaScript.

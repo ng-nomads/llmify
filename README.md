@@ -42,7 +42,7 @@ An AI assistant that does not know your library guesses selectors, input names a
 
 ## Skill or MCP server?
 
-llmify gives the agent a skill: Markdown files that it reads, and that the library team can ship with its rules. [mcpify](https://mcpify.ngnomads.dev/) gives the agent an MCP server: tools with a fixed schema, and answers from the version in `node_modules`. Both make the agent use the real API. Most teams choose one, and you can use both. See [llmify or mcpify?](https://llmify.ngnomads.dev/#choose-tool) for a side-by-side table, and [Starter workflow](https://llmify.ngnomads.dev/start/) for the commands for your case.
+llmify gives the agent a skill: Markdown files that it reads, and that the library team can ship with its rules. [mcpify](https://mcpify.ngnomads.dev/) gives the agent an MCP server: tools with a fixed schema, and answers from the version in `node_modules`. Both make the agent use the real API. Most teams choose one, and you can use both. See [llmify or mcpify?](https://llmify.ngnomads.dev/#choose-tool) for a side-by-side table, and [Quick start page](https://llmify.ngnomads.dev/start/) for the commands for your case.
 
 ## Who does what: three short stories
 
@@ -507,7 +507,7 @@ llmify keeps a list of its files in `.llmify.json`. The next run removes pages o
 
 ## Contribute
 
-Add an agent to the flow page: the [Starter workflow](https://llmify.ngnomads.dev/start/) page reads its agents, questions and commands from JSON files. See [landing/start/CONTRIBUTING.md](landing/start/CONTRIBUTING.md). For the dev commands, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Add an agent to the flow page: the [Quick start page](https://llmify.ngnomads.dev/start/) page reads its agents, questions and commands from JSON files. See [landing/start/CONTRIBUTING.md](landing/start/CONTRIBUTING.md). For the dev commands, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

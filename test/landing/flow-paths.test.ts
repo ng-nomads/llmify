@@ -1,5 +1,5 @@
 /**
- * Tests for the "Starter workflow" page (landing/start). The data files drive the page, so the test reads
+ * Tests for the "Quick start" page (landing/start). The data files drive the page, so the test reads
  * them too: it checks them against their schemas, walks every path through the questions, and runs each
  * llmify command of each result against the fixture library with the built CLI.
  */
