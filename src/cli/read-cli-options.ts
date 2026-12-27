@@ -21,6 +21,7 @@ const CLI_FLAGS = {
   'plugin-version': { type: 'string' },
   agents: { type: 'string', multiple: true },
   'plugin-package': { type: 'string' },
+  'well-known': { type: 'string' },
   help: { type: 'boolean', short: 'h' },
   version: { type: 'boolean', short: 'v' },
 } as const;
@@ -71,5 +72,7 @@ Options:
   --agents <list>          Agents of the plugin: claude, codex, vibe (default: all). Example: --agents claude,vibe
   --plugin-package <name>  The npm package that ships the plugin, when it is not the library (for example @acme/ui-ai).
                            Also writes its package.json, with a peer dependency on the library.
+  --well-known <dir>       skill, plugin: also write the skill for \`npx skills add <your domain>\`, in
+                           <dir>/.well-known/agent-skills/. <dir> is the folder that your docs site publishes.
   -h, --help               Show this help.
   -v, --version            Show the version.`;

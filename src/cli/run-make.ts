@@ -1,6 +1,6 @@
 /** The commands `llms`, `skill` and `plugin`: read the library, make the files, write them. */
 import { readFileSync } from 'node:fs';
-import { basename, dirname, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { readLibrary, type Library } from '../library/read-library.js';
 import { makeLlmsFiles } from '../llms/make-llms-files.js';
 import { writeFiles, type FileMap } from '../output/write-files.js';
@@ -8,6 +8,7 @@ import { makePluginFiles, readAgents } from '../plugin/make-plugin-files.js';
 import { makePluginPackage } from '../plugin/make-plugin-package.js';
 import { makeSkillFiles } from '../skill/make-skill-files.js';
 import { formatCost, measureSkill } from '../skill/measure-skill.js';
+import { makeWellKnownFiles, WELL_KNOWN_FOLDER } from '../well-known/make-well-known-files.js';
 import type { CliOptions } from './read-cli-options.js';
 
 export type MakeCommand = 'llms' | 'skill' | 'plugin';
@@ -22,8 +23,9 @@ export function runMake(command: MakeCommand, options: CliOptions): string {
   const outDir = resolve(options.out ?? DEFAULT_OUT[command]);
   writeFiles(outDir, files, command === 'skill' ? `skill ${library.name}` : command);
   const packageLine = command === 'plugin' ? writePluginPackage(library, options, outDir) : '';
+  const wellKnownLine = command === 'llms' ? '' : writeWellKnown(files, options['well-known']);
   const cost = command === 'llms' ? '' : `\n\n${formatCost(measureSkill(files))}`;
-  return `${library.name} ${library.version}: ${countKinds(library)}\nWrote ${files.size} files to ${outDir}${packageLine}${cost}`;
+  return `${library.name} ${library.version}: ${countKinds(library)}\nWrote ${files.size} files to ${outDir}${packageLine}${wellKnownLine}${cost}`;
 }
 
 function makeFiles(command: MakeCommand, library: Library, options: CliOptions): FileMap {
@@ -40,6 +42,15 @@ function writePluginPackage(library: Library, options: CliOptions, outDir: strin
   const packageDir = dirname(outDir);
   writeFiles(packageDir, new Map([['package.json', makePluginPackage(library, { name, version: options['plugin-version'] })]]), 'plugin-package');
   return `\nWrote ${packageDir}/package.json for ${name}`;
+}
+
+/** With --well-known: the files that `npx skills add <domain>` reads. */
+function writeWellKnown(skillFiles: FileMap, dir: string | undefined): string {
+  if (!dir) return '';
+  const outDir = resolve(join(dir, WELL_KNOWN_FOLDER));
+  const files = makeWellKnownFiles(skillFiles);
+  writeFiles(outDir, files, 'well-known');
+  return `\nWrote ${[...files.keys()].join(' and ')} to ${outDir}`;
 }
 
 function countKinds(library: Library): string {

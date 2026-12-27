@@ -10,17 +10,18 @@ export type FileMap = Map<string, string>;
 
 const LIST_FILE = '.llmify.json';
 
-export function writeFiles(outDir: string, files: FileMap, command: string): void {
+/** A file of the well-known folder can be an archive, so the content can also be bytes. */
+export function writeFiles(outDir: string, files: ReadonlyMap<string, string | Uint8Array>, command: string): void {
   const lists = readLists(outDir);
   const known = new Set(Object.values(lists).flat());
   const foreign = [...files.keys()].filter((file) => !known.has(file) && existsSync(join(outDir, file)));
   if (foreign.length > 0) throw new Error(`llmify did not make ${join(outDir, foreign[0] as string)}, so it does not replace it. Remove it or use another --out folder.`);
   removeOldFiles(outDir, lists, command, files);
-  for (const [file, text] of files) writeFile(join(outDir, file), text);
+  for (const [file, content] of files) writeFile(join(outDir, file), content);
   writeFile(join(outDir, LIST_FILE), `${JSON.stringify({ ...lists, [command]: [...files.keys()] }, null, 2)}\n`);
 }
 
-function removeOldFiles(outDir: string, lists: Record<string, string[]>, command: string, files: FileMap): void {
+function removeOldFiles(outDir: string, lists: Record<string, string[]>, command: string, files: ReadonlyMap<string, unknown>): void {
   const others = new Set(Object.entries(lists).filter(([key]) => key !== command).flatMap(([, names]) => names));
   for (const file of lists[command] ?? []) {
     if (!files.has(file) && !others.has(file) && isInside(outDir, file)) removeFile(outDir, file);
@@ -48,7 +49,7 @@ function isInside(outDir: string, file: string): boolean {
   return path !== '' && !path.startsWith('..') && !isAbsolute(path);
 }
 
-function writeFile(file: string, text: string): void {
+function writeFile(file: string, content: string | Uint8Array): void {
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, text);
+  writeFileSync(file, content);
 }
