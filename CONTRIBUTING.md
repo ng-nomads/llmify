@@ -13,7 +13,7 @@ npm run build   # compile the CLI to dist/
 npm test        # run the tests (the flow page test builds the CLI first)
 ```
 
-## The "Find your commands" page
+## The "Starter workflow" page
 
 The page `landing/start/` gets its questions, agents and commands from JSON files.
 To add an AI agent, a question or a path, see [landing/start/CONTRIBUTING.md](landing/start/CONTRIBUTING.md).
