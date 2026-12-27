@@ -21,6 +21,7 @@ You get an agent skill or `llms.txt` files that list the real selectors, inputs,
 - [Skill or MCP server?](#skill-or-mcp-server)
 - [Who does what: three short stories](#who-does-what-three-short-stories)
 - [Output structure](#output-structure): `llms`, `skill` and `plugin`
+- [Optional: install with the skills CLI](#optional-install-with-the-skills-cli)
 - [For app teams: three ways to get the skill](#for-app-teams-three-ways-to-get-the-skill)
 - [Use the skill: by name, or the agent picks it](#use-the-skill-by-name-or-the-agent-picks-it)
 - [Old and new versions of the library](#old-and-new-versions-of-the-library)
@@ -207,6 +208,69 @@ npx @ng-nomads/llmify plugin --dist dist/ui --out dist/ui-ai/plugin --plugin-pac
 llmify also writes `dist/ui-ai/package.json`. It has the version of the library, `"files": ["plugin"]` and a peer dependency on the library, for example `"@acme/ui": "1.2.x"`. Run `npm publish` in `dist/ui-ai`. App teams install it as a dev dependency: `npm install --save-dev @acme/ui-ai`.
 
 Publish the plugin package with each minor release of the library. When an app has `@acme/ui` 1.2 and `@acme/ui-ai` 1.3, npm stops with a peer dependency error, so the agent never reads the docs of another version.
+
+## Optional: install with the skills CLI
+
+The [skills CLI](https://github.com/vercel-labs/skills) (`npx skills`, from Vercel) installs a skill into the folder of an agent. You can let your users get your skill with it. You do not need this for the other ways in this document. Without `--well-known`, llmify writes the same files as before.
+
+There are two ways. You can use one or both.
+
+| Way | You do | Your users run |
+| --- | --- | --- |
+| GitHub repository | Commit the plugin folder, with its `skills/<name>/SKILL.md` | `npx skills add <owner/repo>` |
+| Your docs site | Publish the `--well-known` files on the site | `npx skills add docs.acme.dev` |
+
+### From a GitHub repository
+
+Commit the folder that `llmify plugin` writes. No new option is necessary.
+
+```sh
+npx skills add acme/ui-plugin
+```
+
+The CLI searches the repository for `SKILL.md`. If the repository has other skills, the CLI can fail to find yours. Then give the folder too: `npx skills add acme/ui/plugin`.
+
+[skills.sh](https://skills.sh/) lists public GitHub skills after users install them with the CLI.
+
+### From your docs site
+
+Add `--well-known <dir>` to `llmify skill` or `llmify plugin`. `<dir>` is the folder that your docs site publishes.
+
+```sh
+npx @ng-nomads/llmify skill --dist dist/ui --out dist/ui-skill --well-known docs-site
+```
+
+llmify writes these files:
+
+```text
+docs-site/
+└── .well-known/
+    └── agent-skills/
+        ├── index.json        the name, description, address and SHA-256 digest of the skill
+        ├── acme-ui.tar.gz    SKILL.md at the root, and the references/ folder
+        └── .llmify.json      the list of files that llmify made
+```
+
+The files follow the Agent Skills discovery format 0.2.0. The same library always gives the same bytes with the same Node version. Make the files again after each build, then publish the site. Use one folder for one library: a second library replaces the first one.
+
+After the publish, your users run:
+
+```sh
+npx skills add docs.acme.dev
+```
+
+If the site is below a path, give the full address: `npx skills add https://acme.github.io/ui`.
+
+**Make sure that your host publishes the `.well-known` folder.** Its name starts with a dot, so some tools leave it out. `actions/upload-pages-artifact` for GitHub Pages leaves out hidden files by default (version 4 and later). Version 5 and later has an input for them:
+
+```yaml
+- uses: actions/upload-pages-artifact@v5
+  with:
+    path: docs-site
+    include-hidden-files: true
+```
+
+After the publish, open `https://docs.acme.dev/.well-known/agent-skills/index.json` to check.
 
 ## For app teams: three ways to get the skill
 
@@ -503,6 +567,7 @@ llmify keeps a list of its files in `.llmify.json`. The next run removes pages o
 | `--instructions <file>` | Your own instructions, in Markdown. |
 | `--use-when <text>` | `skill`, `plugin`: more words for the skill description, so that agents pick the skill without its name. See [Use the skill](#use-the-skill-by-name-or-the-agent-picks-it). |
 | `--base-url <url>` | `llms`: the address that the files are served from. |
+| `--well-known <dir>` | `skill`, `plugin`: also write the files for `npx skills add <domain>`. See [Optional: install with the skills CLI](#optional-install-with-the-skills-cli). |
 | `-h, --help` | Show the help. |
 | `-v, --version` | Show the version. |
 | `--name <name>` | `skill`, `plugin`: the name. Default: `@acme/ui` gives `acme-ui`. |

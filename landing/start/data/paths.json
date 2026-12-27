@@ -6,9 +6,23 @@
       { "flag": "--agents", "value": "{agentsSubset}" },
       { "flag": "--instructions", "value": "{rules}" },
       { "flag": "--use-when", "value": "{useWhen}" }
+    ],
+    "skillFlags": [
+      { "flag": "--instructions", "value": "{rules}" },
+      { "flag": "--use-when", "value": "{useWhen}" }
     ]
   },
   "blocks": {
+    "skillsCli": {
+      "title": "Make the files for your docs site",
+      "command": ["{llmify}", "skill", "--dist", "{dist|quote}", "--well-known", "docs-site", { "use": "skillFlags" }],
+      "note": "Publish the folder docs-site with its hidden .well-known folder. Your users then run: npx skills add <your docs domain>."
+    },
+    "skillsCliRepo": {
+      "title": "Install from your repository",
+      "code": "npx skills add {repo}",
+      "note": "Your users run this command. It reads the skill that you pushed to the repository."
+    },
     "memoryLine": {
       "title": "Optional: make it certain",
       "label": "Add to {memoryFiles}",
@@ -32,7 +46,8 @@
         ] },
         { "heading": "What app teams run", "intro": "The README in the plugin folder has these commands.", "blocks": [
           { "insert": "agentInstall", "source": "./node_modules/{pkg}/plugin", "sourceKind": "node_modules" }
-        ] }
+        ] },
+        { "heading": "Optional: let users install with the skills CLI", "blocks": [ { "insert": "skillsCli" } ] }
       ]
     },
     "library.own": {
@@ -46,7 +61,8 @@
         ] },
         { "heading": "What app teams run", "intro": "npm install --save-dev {pluginPackage}, then the commands below. The README in the plugin folder has them too.", "blocks": [
           { "insert": "agentInstall", "source": "./node_modules/{pluginPackage}/plugin", "sourceKind": "node_modules" }
-        ] }
+        ] },
+        { "heading": "Optional: let users install with the skills CLI", "blocks": [ { "insert": "skillsCli" } ] }
       ]
     },
     "library.repo": {
@@ -62,7 +78,8 @@
         ] },
         { "heading": "What app teams run", "intro": "The README in the repository has these commands.", "blocks": [
           { "insert": "agentInstall", "source": "{repo}", "sourceKind": "github" }
-        ] }
+        ] },
+        { "heading": "Optional: let users install with the skills CLI", "blocks": [ { "insert": "skillsCliRepo" } ] }
       ]
     },
     "library.llms": {
@@ -76,7 +93,8 @@
             "note": "Copy the files in llms/ to the folder served at {url}, so that {llmsAddress} works. App teams then add one line to AGENTS.md: \"For {pkg}, read {llmsAddress} first.\"" },
           { "title": "Publish", "when": { "url": false },
             "note": "Copy the files in llms/ to the root of your docs site, so that /llms.txt works. App teams then add one line to AGENTS.md: \"For {pkg}, read <your site>/llms.txt first.\"" }
-        ] }
+        ] },
+        { "heading": "Optional: let users install with the skills CLI", "blocks": [ { "insert": "skillsCli" } ] }
       ]
     },
     "app.inside": {
