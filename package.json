@@ -52,7 +52,7 @@
     "prepublishOnly": "npm run check && npm run build && npm test"
   },
   "dependencies": {
-    "@ng-nomads/mcpify": "^1.0.0"
+    "@ng-nomads/mcpify": "^1.2.0"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
