@@ -66,6 +66,15 @@ If the llmify CLI does not know the agent, the test fails at `--agents`. Then ad
 5. To add the install commands of the chosen agents, use `{"insert": "agentInstall", "source": "...", "sourceKind": "node_modules"}`.
    To add a shared block from `blocks`, use `{"insert": "memoryLine", "run": "plugin"}`.
 
+## Change the "What next" list
+
+The result screen ends with a "What next" list. It comes from `next` in `data/paths.json`.
+
+- An item has a `title` and a `text`, and an optional `href` and `link` (the link text).
+- Add a `when` condition to show an item only for some answers.
+- Templates such as `{pkg}` work in each text.
+- Each path must show 3 or more items. The test checks this.
+
 ## Test
 
 ```sh

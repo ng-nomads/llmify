@@ -305,6 +305,25 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
 .pick-when { margin: 0 0 16px; padding-left: 20px; color: var(--ink-2); }
 .pick-when li + li { margin-top: 8px; }
 @media (max-width: 720px) { .pick th, .pick td { font-size: 15px; padding-right: 10px; } }
+/* What next: each card is one link. */
+.next-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
+.next-steps a { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; height: 100%; min-height: 44px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink-2); text-decoration: none; font-size: 15px; line-height: 1.55; }
+.next-steps a:hover, .next-steps a:focus-visible { border-color: var(--accent); border-radius: var(--radius); color: var(--ink-2); }
+.next-steps strong { color: var(--ink); font-weight: 600; font-size: 18px; }
+.next-steps code { white-space: normal; overflow-wrap: anywhere; }
+/* Phones: each table row is one card. The column name sits above each value. */
+@media (max-width: 640px) {
+  table.cards, table.cards tbody, table.cards tr, table.cards td { display: block; width: auto; }
+  table.cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  table.cards { border: 0; background: none; }
+  table.cards tr { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 12px; }
+  table.cards td { border: 0; padding: 6px 0; text-align: left !important; white-space: normal !important; width: auto !important; }
+  table.cards td::before { content: attr(data-label); display: block; font-size: 13px; font-weight: 500; color: var(--ink-3); margin-bottom: 2px; }
+  table.cards td:first-child { font-weight: 600; color: var(--ink); padding-top: 0; }
+  table.cards td:first-child::before { display: none; }
+  .table-wrap { overflow-x: visible; }
+  .choose { margin-top: 0; }
+}
 </style>
 </head>
 <body>
@@ -360,17 +379,17 @@ footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--i
     <div class="wrap">
       <h2 id="choose-tool-title">llmify or mcpify?</h2>
       <p class="intro">Both make an AI agent use the real API of an Angular library. They do it in two different ways, so choose the one that fits your setup. You can also use both: mcpify for exact API answers, and the llmify skill for the rules of the library team.</p>
-      <table class="pick">
+      <table class="pick cards">
         <thead><tr><th scope="col"></th><th scope="col">llmify: a skill</th><th scope="col">mcpify: an MCP server</th></tr></thead>
         <tbody>
-          <tr><td>What the agent gets</td><td>Markdown files that it reads when a task needs them</td><td>Tools that it calls. Each answer is structured data.</td></tr>
-          <tr><td>How strict</td><td>Soft: the model reads the text and must follow it</td><td>Hard: each tool has a schema for its input and output</td></tr>
-          <tr><td>Runs a process</td><td>No</td><td>Yes. The agent starts it with npx.</td></tr>
-          <tr><td>Library version</td><td>The version it was made from. A plugin in the package follows the package.</td><td>Always the installed version. It reads node_modules when it starts.</td></tr>
-          <tr><td>Rules of the library team</td><td>Yes, in the skill text</td><td>No. Only the API and the docs data.</td></tr>
-          <tr><td>In the context</td><td>The skill description. The rest only when needed.</td><td>The 8 tool definitions. Answers only when called.</td></tr>
-          <tr><td>Agents</td><td>Claude Code, Codex, Mistral Vibe and other agents that read skills</td><td>Any agent with MCP: Claude Code, Codex, Cursor, VS Code, Mistral Vibe</td></tr>
-          <tr><td>Who sets it up</td><td>The library team ships it, or the app team runs one command</td><td>The app team adds one server to the agent config</td></tr>
+          <tr><td data-label="Topic">What the agent gets</td><td data-label="llmify: a skill">Markdown files that it reads when a task needs them</td><td data-label="mcpify: an MCP server">Tools that it calls. Each answer is structured data.</td></tr>
+          <tr><td data-label="Topic">How strict</td><td data-label="llmify: a skill">Soft: the model reads the text and must follow it</td><td data-label="mcpify: an MCP server">Hard: each tool has a schema for its input and output</td></tr>
+          <tr><td data-label="Topic">Runs a process</td><td data-label="llmify: a skill">No</td><td data-label="mcpify: an MCP server">Yes. The agent starts it with npx.</td></tr>
+          <tr><td data-label="Topic">Library version</td><td data-label="llmify: a skill">The version it was made from. A plugin in the package follows the package.</td><td data-label="mcpify: an MCP server">Always the installed version. It reads node_modules when it starts.</td></tr>
+          <tr><td data-label="Topic">Rules of the library team</td><td data-label="llmify: a skill">Yes, in the skill text</td><td data-label="mcpify: an MCP server">No. Only the API and the docs data.</td></tr>
+          <tr><td data-label="Topic">In the context</td><td data-label="llmify: a skill">The skill description. The rest only when needed.</td><td data-label="mcpify: an MCP server">The 8 tool definitions. Answers only when called.</td></tr>
+          <tr><td data-label="Topic">Agents</td><td data-label="llmify: a skill">Claude Code, Codex, Mistral Vibe and other agents that read skills</td><td data-label="mcpify: an MCP server">Any agent with MCP: Claude Code, Codex, Cursor, VS Code, Mistral Vibe</td></tr>
+          <tr><td data-label="Topic">Who sets it up</td><td data-label="llmify: a skill">The library team ships it, or the app team runs one command</td><td data-label="mcpify: an MCP server">The app team adds one server to the agent config</td></tr>
         </tbody>
       </table>
       <ul class="pick-when">
@@ -424,12 +443,12 @@ claude plugin install \
       <h2 id="start-title">For the library team</h2>
       <p class="intro">Choose what you want to ship. Each choice is one command and works alone: you do not run A before B or B before C. Build the library first; here the build is in <code>dist/ui</code>.</p>
       <div class="table-wrap choose">
-        <table>
+        <table class="cards">
           <thead><tr><th scope="col">You want</th><th scope="col">Choose</th><th scope="col">Command</th></tr></thead>
           <tbody>
-            <tr><td>Docs that any AI tool can read, on your docs site</td><td><a href="#step-1">A</a></td><td><code>llmify llms</code></td></tr>
-            <tr><td>A skill for your own team or project only</td><td><a href="#step-2">B</a></td><td><code>llmify skill</code></td></tr>
-            <tr><td>Every user of your library gets the skill <strong>(most teams)</strong></td><td><a href="#step-3">C</a>, then publish</td><td><code>llmify plugin</code></td></tr>
+            <tr><td data-label="You want">Docs that any AI tool can read, on your docs site</td><td data-label="Choose"><a href="#step-1">A</a></td><td data-label="Command"><code>llmify llms</code></td></tr>
+            <tr><td data-label="You want">A skill for your own team or project only</td><td data-label="Choose"><a href="#step-2">B</a></td><td data-label="Command"><code>llmify skill</code></td></tr>
+            <tr><td data-label="You want">Every user of your library gets the skill <strong>(most teams)</strong></td><td data-label="Choose"><a href="#step-3">C</a>, then publish</td><td data-label="Command"><code>llmify plugin</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -637,17 +656,17 @@ cp -R ./node_modules/@acme/ui/plugin .vibe/plugins/acme-ui
         <p class="intro">An agent reads the description of every installed skill at the start of each session, and keeps it in the context for each message. So llmify makes one skill for the library, not one per component. A component page loads only when the agent needs it.</p>
         <p class="after">Example: <code>@acme/ui</code> is built on Angular Material and has 196 items. The task is "Make a login form with an email field, a password field, a checkbox and a button", so the agent needs 4 components. The numbers are estimates in tokens. llmify prints the numbers for your library.</p>
       </div>
-      <table class="cost compare">
+      <table class="cost compare cards">
         <thead><tr><th scope="col"></th><th scope="col">One skill per component</th><th scope="col">One skill per library</th></tr></thead>
         <tbody>
-          <tr><td>Skills to install</td><td>196</td><td>1</td></tr>
-          <tr><td>Always in the context</td><td>about 8,000</td><td>about 160</td></tr>
-          <tr><td>A session with no UI work</td><td>about 8,000</td><td>about 160</td></tr>
-          <tr><td>The login form</td><td>about 9,600</td><td>about 5,600</td></tr>
-          <tr><td>An app with 5 libraries, always</td><td>about 40,000</td><td>about 800</td></tr>
-          <tr><td>Rules of the library</td><td>Copied 196 times</td><td>Written one time</td></tr>
-          <tr><td>Find the right component</td><td>Pick from 196 skills</td><td>One list, side by side</td></tr>
-          <tr><td>Update to a new release</td><td>196 folders</td><td>1 folder</td></tr>
+          <tr><td data-label="Topic">Skills to install</td><td data-label="One skill per component">196</td><td data-label="One skill per library">1</td></tr>
+          <tr><td data-label="Topic">Always in the context</td><td data-label="One skill per component">about 8,000</td><td data-label="One skill per library">about 160</td></tr>
+          <tr><td data-label="Topic">A session with no UI work</td><td data-label="One skill per component">about 8,000</td><td data-label="One skill per library">about 160</td></tr>
+          <tr><td data-label="Topic">The login form</td><td data-label="One skill per component">about 9,600</td><td data-label="One skill per library">about 5,600</td></tr>
+          <tr><td data-label="Topic">An app with 5 libraries, always</td><td data-label="One skill per component">about 40,000</td><td data-label="One skill per library">about 800</td></tr>
+          <tr><td data-label="Topic">Rules of the library</td><td data-label="One skill per component">Copied 196 times</td><td data-label="One skill per library">Written one time</td></tr>
+          <tr><td data-label="Topic">Find the right component</td><td data-label="One skill per component">Pick from 196 skills</td><td data-label="One skill per library">One list, side by side</td></tr>
+          <tr><td data-label="Topic">Update to a new release</td><td data-label="One skill per component">196 folders</td><td data-label="One skill per library">1 folder</td></tr>
         </tbody>
       </table>
     </div>
@@ -665,6 +684,18 @@ cp -R ./node_modules/@acme/ui/plugin .vibe/plugins/acme-ui
         <li><span class="name">Safe</span><p>llmify reads files. It never runs the code of the library, and it never replaces a file that it did not make.</p></li>
         <li><span class="name">MCP server</span><p>Do you want live lookups in place of files? Use <a href="https://mcpify.ngnomads.dev/" target="_blank" rel="noopener">mcpify</a>. It reads the library in the same way.</p></li>
       </ul>
+    </div>
+  </section>
+
+  <section id="next" aria-labelledby="next-title">
+    <div class="wrap">
+      <h2 id="next-title">What next</h2>
+      <ol class="next-steps">
+        <li><a href="start/"><span class="num" aria-hidden="true">1</span><strong>Get your commands</strong><span>Answer a few questions. Get the exact commands for your library or app.</span></a></li>
+        <li><a href="#step-1"><span class="num" aria-hidden="true">2</span><strong>Check the output</strong><span>Run <code>llmify check llms</code> after each build. It finds problems in the files.</span></a></li>
+        <li><a href="https://mcpify.ngnomads.dev/" target="_blank" rel="noopener"><span class="num" aria-hidden="true">3</span><strong>Add live lookups</strong><span>Use mcpify next to the skill for exact API answers.</span></a></li>
+        <li><a href="https://github.com/ng-nomads/llmify/issues" target="_blank" rel="noopener"><span class="num" aria-hidden="true">4</span><strong>Ask or report</strong><span>Open an issue on GitHub with your question or problem.</span></a></li>
+      </ol>
     </div>
   </section>
 </main>

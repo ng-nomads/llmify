@@ -5,6 +5,7 @@ import { matches } from './conditions.js';
 import { makeScope, textOf } from './template.js';
 
 export { resultGroups, findPath } from './result.js';
+export { nextSteps } from './next.js';
 export { fill, makeScope, textOf } from './template.js';
 
 /** The data file names, in the folder data/. */

@@ -108,3 +108,12 @@ describe('flow page commands', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 });
+
+describe('flow page "What next"', () => {
+  test.each(cases.map((item) => [JSON.stringify(item.answers), item]))('%s has filled next steps', (_, { answers }) => {
+    const items = engine.nextSteps(data, answers);
+    expect(items.length).toBeGreaterThanOrEqual(3);
+    for (const item of items) expect(`${item.title} ${item.text} ${item.href ?? ''}`).not.toMatch(/\{[A-Za-z]/);
+    for (const item of items) if (item.href) expect(item.href).toMatch(/^https:\/\//);
+  });
+});

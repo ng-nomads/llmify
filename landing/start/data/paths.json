@@ -139,5 +139,16 @@
         ] }
       ]
     }
-  }
+  },
+  "next": [
+    {"title": "Test it in an app", "text": "Install the new {pkg} in a test app and turn on the skill. Ask the agent for a screen that uses {pkg}. It must use the real selectors and inputs.", "when": {"role": "library", "not": {"ship": "llms"}}},
+    {"title": "Check the live site", "text": "Publish the files, then check one live page with: npx @ng-nomads/llmify check <page address>. It also checks the llms.txt v2 tags.", "when": {"role": "library", "ship": "llms"}},
+    {"title": "Make it part of each release", "text": "Put the llmify command in your release script, after the build. Then each version of {pkg} comes with its own docs.", "when": {"role": "library"}},
+    {"title": "Tell your users", "text": "Add the install commands to the README of {pkg}. The README in the plugin folder has them for each agent.", "when": {"role": "library", "not": {"ship": "llms"}}},
+    {"title": "Try one prompt", "text": "Ask your agent: \"Make a form with a save button. Use {pkg}.\" A good answer uses the real selectors and inputs of {pkg}.", "when": {"role": "app"}},
+    {"title": "After each update of {pkg}", "text": "Update the plugin and restart the agent. The agent does not see the new files by itself.", "href": "https://github.com/ng-nomads/llmify#old-and-new-versions-of-the-library", "link": "How to update", "when": {"role": "app", "not": {"has": "none"}}},
+    {"title": "After each update of {pkg}", "text": "Run the same llmify skill command again and commit the new files. The skill then matches the installed version.", "when": {"role": "app", "has": "none"}},
+    {"title": "Add live lookups (optional)", "text": "mcpify answers exact API questions while the agent works. Use it next to the skill.", "href": "https://mcpify.ngnomads.dev/start/", "link": "Set up mcpify"},
+    {"title": "Ask or report", "text": "Is a step not clear, or does something not work? Open an issue on GitHub. Questions are welcome too.", "href": "https://github.com/ng-nomads/llmify/issues", "link": "Open an issue"}
+  ]
 }
